@@ -35,6 +35,8 @@ public struct LiveTripPlan: Codable, Hashable, Sendable {
         /// one train.
         public let isConnector: Bool
         public let stops: [Stop]
+        /// Whether someone is known to be on this train, instead of that only being likely because it has left.
+        public var isBoarded: Bool?
 
         public init(trip: String, day: String, destination: String, color: String?, isConnector: Bool = false, stops: [Stop]) {
             self.trip = trip
@@ -48,7 +50,7 @@ public struct LiveTripPlan: Codable, Hashable, Sendable {
         public var to: Stop { stops[stops.count - 1] }
     }
 
-    public let legs: [Leg]
+    public private(set) var legs: [Leg]
 
     /// Nil unless there is somewhere to go on every train.
     public init?(legs: [Leg]) {
@@ -61,6 +63,12 @@ public struct LiveTripPlan: Codable, Hashable, Sendable {
             throw DecodingError.dataCorruptedError(forKey: .legs, in: values, debugDescription: "Every train needs two stops")
         }
         self = plan
+    }
+    /// The same trip, now that someone is known to be on one of its trains.
+    public func boarding(_ leg: Int) -> LiveTripPlan {
+        var plan = self
+        plan.legs[leg].isBoarded = true
+        return plan
     }
     public var from: Stop { legs[0].from }
     public var to: Stop { legs[legs.count - 1].to }
@@ -103,6 +111,15 @@ public struct LiveTripStatus: Codable, Hashable, Sendable {
     public var problem: Problem?
     /// Whether BART is predicting this, rather than it only being in the schedule.
     public var isLive: Bool
+    /// The train someone is on or waiting for. A Live Activity can't change what it was started with, but trips change
+    /// trains. Nil from a server that is older than this.
+    public var trip: String?
+    public var destination: String?
+    public var color: String?
+    public var from: String?
+    public var to: String?
+    /// Whether the train only just left, and nobody has said or noticed that someone is on it.
+    public var isUnsure: Bool?
 
     public init(phase: Phase, leg: Int, departs: Int, arrives: Int, finishes: Int, late: Int = 0, nextStop: String? = nil,
                 stopsLeft: Int = 0, platform: String? = nil, problem: Problem? = nil, isLive: Bool = false) {
@@ -131,28 +148,35 @@ extension LiveTripPlan {
     }
 
     /// When a train is expected at each stop of a leg. A delay lasts until BART says otherwise.
-    public func visits(leg index: Int, train: LiveTrain?, at now: Int) -> [Visit] {
-        let leg = legs[index]
-        let known = leg.stops.map { train?.stops[$0.station] }
-        let lastLeft = known.lastIndex { $0?.hasLeft == true } ?? -1
-        let lastLive = known.lastIndex { $0?.isLive == true } ?? -1
-        var delay = 0
-        return leg.stops.enumerated().map { position, stop in
-            let live = known[position]
-            let arrives = live?.arrives ?? live?.departs.map { min($0, stop.arrives + delay) } ?? stop.arrives + delay
-            let departs = max(arrives, live?.departs ?? live?.arrives.map { $0 + stop.departs - stop.arrives } ?? stop.departs + delay)
-            if live?.departs != nil || live?.arrives != nil { delay = departs - stop.departs }
-            let isLive = live?.isLive == true
-            // BART drops a stop once the train has left it. A train it still lists may just be running a little later
-            let hasLeft = position <= lastLeft || (!isLive && position < lastLive && now >= arrives - 60)
-                || now >= departs + (isLive ? 60 : 0)
-            return Visit(arrives: arrives, departs: departs, hasLeft: hasLeft, isLive: isLive, isSkipped: live?.isSkipped == true)
+    public func visits(leg index: Int, train: LiveTrain?, at now: Int) -> [Visit] { legs[index].visits(train: train, at: now) }
+
+    /// What is known about each train, with the stops it has left by now marked, so that it doesn't go back to them.
+    public func remembering(_ trains: [LiveTrain?], at now: Int) -> [LiveTrain?] {
+        zip(legs, trains).map { leg, train in
+            guard var train else { return nil }
+            for (stop, visit) in zip(leg.stops, leg.visits(train: train, at: now)) where visit.hasLeft { train.stops[stop.station]?.hasLeft = true }
+            return train
         }
     }
 
     /// Works out how far along the trip is.
     /// - Parameter trains: what is known about each leg's train, in the same order.
     public func status(trains: [LiveTrain?], at now: Int) -> LiveTripStatus {
+        var status = progress(trains: trains, at: now)
+        let leg = legs[status.leg]
+        status.trip = leg.trip
+        status.destination = leg.destination
+        status.color = leg.color
+        status.from = leg.from.name
+        status.to = leg.to.name
+        // The Antioch trains wait for each other, so nobody misses those
+        if status.phase == .riding, leg.isBoarded != true, !leg.isConnector, now < status.departs + Self.unsureFor { status.isUnsure = true }
+        return status
+    }
+    /// How long after a train leaves to ask whether someone is on it.
+    static let unsureFor = 5 * 60
+
+    private func progress(trains: [LiveTrain?], at now: Int) -> LiveTripStatus {
         let visits = legs.indices.map { self.visits(leg: $0, train: trains.indices.contains($0) ? trains[$0] : nil, at: now) }
         let finishes = visits[visits.count - 1].last!.arrives
         // A train at its last stop is on time to the second in BART's feed, and it takes a moment to get out
@@ -197,13 +221,55 @@ extension LiveTripPlan {
     }
 }
 
+extension LiveTripPlan.Leg {
+    /// When the train is expected at each stop. A delay lasts until BART says otherwise.
+    public func visits(train: LiveTrain?, at now: Int) -> [LiveTripPlan.Visit] {
+        let known = stops.map { train?.stops[$0.station] }
+        let isUpToDate = train?.isUpToDate(at: now) ?? false
+        let lastLeft = known.lastIndex { $0?.hasLeft == true } ?? -1
+        let lastLive = known.lastIndex { $0?.isLive == true } ?? -1
+        var delay = 0
+        // When it left the stop before, and when that was planned
+        var before: (departs: Int, planned: Int)?
+        return stops.enumerated().map { position, stop in
+            let live = known[position]
+            var arrives = live?.arrives ?? live?.departs.map { min($0, stop.arrives + delay) } ?? stop.arrives + delay
+            // When a train runs late, BART can expect it seconds after it leaves the stop before
+            if let before { arrives = max(arrives, before.departs + max(0, stop.arrives - before.planned) / 2) }
+            let departs = max(arrives, live?.departs ?? live?.arrives.map { $0 + stop.departs - stop.arrives } ?? stop.departs + delay)
+            if live?.departs != nil || live?.arrives != nil { delay = departs - stop.departs }
+            let isLive = live?.isLive == true
+            // BART drops a stop once the train has left it. A train it still lists may just be running a little later
+            let isShort = position + 1 < stops.count && stops[position + 1].arrives - stop.departs < 90
+            let hasLeft = position <= lastLeft || (!isLive && position < lastLive && now >= arrives - 60)
+                || now >= departs + (isLive && isUpToDate ? (position == 0 ? 60 : isShort ? 0 : 10) : 0)
+            before = live?.isSkipped == true ? nil : (hasLeft ? min(departs, now) : departs, stop.departs)
+            return LiveTripPlan.Visit(arrives: arrives, departs: departs, hasLeft: hasLeft, isLive: isLive, isSkipped: live?.isSkipped == true)
+        }
+    }
+}
+
 /// Something worth interrupting someone for.
 public struct LiveNotice: Hashable, Sendable {
     public let title: String
     public let body: String
+    /// Whether this says to get off next. That is soon over, unlike the rest.
+    public let isNextStop: Bool
+    public init(title: String, body: String, isNextStop: Bool = false) {
+        self.title = title
+        self.body = body
+        self.isNextStop = isNextStop
+    }
 }
 
 extension LiveTripPlan {
+    /// For when the stop to get off a train is next.
+    public func nextStopNotice(leg index: Int) -> LiveNotice {
+        guard index + 1 < legs.count else {
+            return LiveNotice(title: "Next stop: \(legs[index].to.name)", body: "Get off", isNextStop: true)
+        }
+        return LiveNotice(title: "Next stop: \(legs[index].to.name)", body: "Get off and change to the \(legs[index + 1].destination) train", isNextStop: true)
+    }
     /// What to tell someone about when the trip changes, if anything.
     public func notice(from old: LiveTripStatus, to new: LiveTripStatus) -> LiveNotice? {
         let leg = legs[new.leg]
@@ -220,12 +286,10 @@ extension LiveTripPlan {
             return nil
         case .riding:
             guard new.stopsLeft == 1, old.leg != new.leg || old.phase != .riding || old.stopsLeft > 1 else { return nil }
-            guard new.leg + 1 < legs.count else {
-                return LiveNotice(title: "Next stop: \(leg.to.name)", body: "This is where you get off.")
-            }
-            return LiveNotice(title: "Next stop: \(leg.to.name)", body: "Change to the \(legs[new.leg + 1].destination) train.")
+            return nextStopNotice(leg: new.leg)
         case .waiting, .changing:
-            guard old.leg == new.leg, old.phase == new.phase else { return nil }
+            // Another train having another platform isn't a platform change
+            guard old.leg == new.leg, old.phase == new.phase, old.trip == nil || old.trip == new.trip else { return nil }
             if let platform = new.platform, let before = old.platform, platform != before {
                 return LiveNotice(title: "Platform change", body: "The \(leg.destination) train now leaves from platform \(platform).")
             }
@@ -239,6 +303,9 @@ extension LiveTripPlan {
 }
 
 extension LiveTripStatus {
+    /// What the countdown on screen is to.
+    public var target: Int { phase == .riding ? arrives : departs }
+
     public enum Change: Sendable {
         case none
         /// Only the times or the next stop.
@@ -248,11 +315,17 @@ extension LiveTripStatus {
     }
     /// How different this is from what is on screen. Half a minute isn't worth an update.
     public func change(from old: LiveTripStatus) -> Change {
-        if phase != old.phase || leg != old.leg || problem != old.problem || platform != old.platform { return .big }
+        if phase != old.phase || leg != old.leg || problem != old.problem || platform != old.platform || trip != old.trip { return .big }
         let times = [(departs, old.departs), (arrives, old.arrives), (finishes, old.finishes)]
-        if times.contains(where: { abs($0 - $1) >= 30 }) || nextStop != old.nextStop || stopsLeft != old.stopsLeft || isLive != old.isLive {
+        if times.contains(where: { abs($0 - $1) >= 30 }) || nextStop != old.nextStop || stopsLeft != old.stopsLeft || isLive != old.isLive
+            || to != old.to || isUnsure != old.isUnsure {
             return .small
         }
         return .none
     }
+}
+
+/// A countdown can only go down to its last minute by itself. After that it has to be shown again, to say "now".
+public enum LiveCountdown {
+    public static func isNewlyNow(_ target: Int, shown: Int, at now: Int) -> Bool { target - shown >= 60 && target - now < 60 }
 }

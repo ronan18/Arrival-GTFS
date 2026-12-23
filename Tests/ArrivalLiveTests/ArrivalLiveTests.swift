@@ -16,7 +16,9 @@ final class ArrivalLiveTests: XCTestCase {
     func testWholeTripOnTheSchedule() {
         let plan = plan()
         var status = plan.status(trains: [], at: 900)
-        XCTAssertEqual(status, LiveTripStatus(phase: .waiting, leg: 0, departs: 1020, arrives: 1600, finishes: 2200, stopsLeft: 2))
+        XCTAssertEqual([status.phase == .waiting, status.isLive], [true, false])
+        XCTAssertEqual([status.leg, status.departs, status.arrives, status.finishes, status.stopsLeft], [0, 1020, 1600, 2200, 2])
+        XCTAssertEqual([status.trip, status.destination, status.color, status.from, status.to], ["1", "SFO Airport", "FFFF33", "A", "C"])
         status = plan.status(trains: [], at: 1100)
         XCTAssertEqual(status.phase, .riding)
         XCTAssertEqual(status.nextStop, "B")
@@ -75,7 +77,7 @@ final class ArrivalLiveTests: XCTestCase {
     func testNotices() {
         let plan = plan()
         func status(_ time: Int, _ trains: [LiveTrain?] = []) -> LiveTripStatus { plan.status(trains: trains, at: time) }
-        XCTAssertEqual(plan.notice(from: status(1100), to: status(1400))?.body, "Change to the Richmond train.")
+        XCTAssertEqual(plan.notice(from: status(1100), to: status(1400))?.body, "Get off and change to the Richmond train")
         XCTAssertNil(plan.notice(from: status(1400), to: status(1410)))
         // Only one stop on this train, so it is the next one right away
         XCTAssertEqual(plan.notice(from: status(1700), to: status(2000))?.title, "Next stop: D")
@@ -104,11 +106,180 @@ final class ArrivalLiveTests: XCTestCase {
     func testNamesAndRequests() throws {
         XCTAssertEqual(LiveNames.destination(headsign: "San Francisco / San Francisco International Airport"), "SFO Airport")
         XCTAssertEqual(LiveNames.destination(headsign: "Antioch"), "Antioch")
+        XCTAssertEqual(LiveNames.destination(headsign: "Millbrae (Caltrain Transfer Platform)"), "Millbrae")
+        XCTAssertEqual(LiveNames.place("Millbrae"), "Millbrae")
         XCTAssertEqual(LiveNames.platform("M16-2"), "2")
         XCTAssertNil(LiveNames.platform("ROCK"))
         let request = LiveRequest(token: "ab", isDevelopment: true, trip: plan())
         XCTAssertEqual(try JSONDecoder().decode(LiveRequest.self, from: JSONEncoder().encode(request)), request)
         XCTAssertNil(LiveTripPlan(legs: []))
         XCTAssertThrowsError(try JSONDecoder().decode(LiveTripPlan.self, from: Data(#"{"legs":[]}"#.utf8)))
+    }
+
+    func testAsksWhetherSomeoneGotOn() {
+        XCTAssertNil(plan().status(trains: [], at: 900).isUnsure)
+        XCTAssertEqual(plan().status(trains: [], at: 1100).isUnsure, true)
+        XCTAssertNil(plan().boarding(0).status(trains: [], at: 1100).isUnsure)
+        XCTAssertNil(plan().status(trains: [], at: 1020 + 300).isUnsure) // for long enough
+        XCTAssertEqual(plan().boarding(0).status(trains: [], at: 2000).isUnsure, true) // the second train is another question
+        XCTAssertNil(plan(isConnector: true).status(trains: [], at: 2000).isUnsure)
+        XCTAssertEqual(plan().boarding(0).status(trains: [], at: 1100).change(from: plan().status(trains: [], at: 1100)), .small)
+    }
+
+    func testOlderAppsAndServersStillUnderstand() throws {
+        // What a server without the new details sends
+        let old = #"{"phase":"riding","leg":0,"departs":1,"arrives":2,"finishes":3,"late":0,"stopsLeft":1,"isLive":true}"#
+        XCTAssertNil(try JSONDecoder().decode(LiveTripStatus.self, from: Data(old.utf8)).destination)
+        let plan = plan().boarding(1)
+        XCTAssertEqual(try JSONDecoder().decode(LiveTripPlan.self, from: JSONEncoder().encode(plan)), plan)
+    }
+
+    func testAnotherTrainIsNotAPlatformChange() {
+        func status(_ trip: String, _ platform: String) -> LiveTripStatus {
+            LiveTripPlan(legs: [.init(trip: trip, day: "20261222", destination: "SFO Airport", color: nil, stops: [stop("A", 1000, 0), stop("B", 1300, 1)])])!
+                .status(trains: [LiveTrain(stops: ["A": .init(arrives: 1000, departs: 1020, isLive: true, platform: platform)])], at: 900)
+        }
+        XCTAssertNil(plan().notice(from: status("1", "1"), to: status("9", "2")))
+        XCTAssertEqual(plan().notice(from: status("1", "1"), to: status("1", "2"))?.title, "Platform change")
+        XCTAssertEqual(status("9", "1").change(from: status("1", "1")), .big)
+    }
+
+    func testCountdownTurnsToNow() {
+        XCTAssertTrue(LiveCountdown.isNewlyNow(1000, shown: 900, at: 941))
+        XCTAssertFalse(LiveCountdown.isNewlyNow(1000, shown: 900, at: 940))
+        XCTAssertFalse(LiveCountdown.isNewlyNow(1000, shown: 941, at: 970))
+    }
+
+    // MARK: Which train
+
+    // A straight line with a station every 2 km, and a train that takes two minutes between them
+    private func place(_ kilometers: Double, aside: Double = 0) -> LivePlace {
+        LivePlace(latitude: 37.8 + aside / 110.574, longitude: -122.2 + kilometers / (111.32 * cos(37.8 * .pi / 180)))
+    }
+    private var places: [String: LivePlace] { ["W": place(-2), "A": place(0), "B": place(2), "C": place(4), "D": place(6)] }
+    private func run(_ trip: String, leaves: Int, stations: [String] = ["A", "B", "C", "D"], late: Int = 0, known: Bool = true) -> LiveRun {
+        let leg = LiveTripPlan.Leg(trip: trip, day: "20261222", destination: stations.last!, color: nil, stops: stations.enumerated().map { index, name in
+            stop(name, leaves + index * 140, index)
+        })
+        let live = Dictionary(uniqueKeysWithValues: leg.stops.map { ($0.station, LiveTrain.Stop(arrives: $0.arrives + late, departs: $0.departs + late, isLive: true)) })
+        return LiveRun(leg: leg, train: known ? LiveTrain(stops: live) : nil)
+    }
+    /// Follows someone who is somewhere at each time, and gives the first thing it is sure of.
+    private func follow(_ planned: LiveRun, _ others: [LiveRun] = [], from start: Int, to end: Int, accuracy: Double = 60, age: Int = 0, where at: (Int) -> LivePlace) -> (TripFollower.Finding, Int)? {
+        var follower = TripFollower()
+        for now in stride(from: start, through: end, by: 5) {
+            // Past a stop, its predictions are gone but what was said last is kept, as the app does
+            if let found = follower.look(LiveSpot(place: at(now - age), accuracy: accuracy, time: now - age), planned: planned, others: others, places: places, at: now) { return (found, now) }
+        }
+        return nil
+    }
+    /// Kilometers along the line, for someone on a train that arrives at A at a time.
+    private func riding(_ arrives: Int) -> (Int) -> LivePlace {
+        { now in
+            let since = Double(now - arrives), leg = floor(since / 140), part = min(1, max(0, (since - leg * 140 - 20) / 120))
+            return self.place(since < 0 ? 0 : min(6, 2 * (leg + part)), aside: 0.2)
+        }
+    }
+
+    func testFollowsSomeoneOntoTheirTrain() throws {
+        let found = try XCTUnwrap(follow(run("1", leaves: 1000), [run("2", leaves: 1600), run("0", leaves: 400)], from: 800, to: 1400, where: riding(1000)))
+        XCTAssertEqual(found.0, .boarded)
+        XCTAssertLessThan(found.1, 1180) // before the second stop
+        // Late trains too, and ones there are no predictions for
+        XCTAssertEqual(follow(run("1", leaves: 1000, late: 400), [run("2", leaves: 1600)], from: 800, to: 1800, where: riding(1400))?.0, .boarded)
+        XCTAssertEqual(follow(run("1", leaves: 1000, known: false), from: 800, to: 1400, where: riding(1000))?.0, .boarded)
+        // A little behind what BART predicted
+        XCTAssertEqual(follow(run("1", leaves: 1000), [run("2", leaves: 1600)], from: 800, to: 1600, where: riding(1060))?.0, .boarded)
+    }
+
+    func testNoticesAMissedTrain() throws {
+        let found = try XCTUnwrap(follow(run("1", leaves: 1000), [run("2", leaves: 1600)], from: 800, to: 1400) { _ in self.place(0.1) })
+        XCTAssertEqual(found.0, .missed)
+        XCTAssertGreaterThan(found.1, 1060) // not while it could still be standing there
+        XCTAssertLessThan(found.1, 1180)
+        // Still coming, or nothing is known about it
+        XCTAssertNil(follow(run("1", leaves: 1000, late: 900), from: 800, to: 1700) { _ in self.place(0) })
+        XCTAssertNil(follow(run("1", leaves: 1000, known: false), from: 800, to: 1700) { _ in self.place(0) })
+    }
+
+    func testNoticesAnotherTrain() {
+        let planned = run("1", leaves: 1600)
+        // The one before, a later one, and one the wrong way
+        XCTAssertEqual(follow(planned, [run("0", leaves: 1000)], from: 800, to: 1500, where: riding(1000))?.0, .other(trip: "0", day: "20261222"))
+        XCTAssertEqual(follow(run("1", leaves: 1000), [run("2", leaves: 1300)], from: 1200, to: 1700, where: { $0 < 1300 ? self.place(0.4, aside: 0.3) : self.riding(1300)($0) })?.0, .other(trip: "2", day: "20261222"))
+        let west = run("9", leaves: 1000, stations: ["A", "W"])
+        XCTAssertEqual(follow(run("1", leaves: 1010), [west], from: 800, to: 1160) { self.place(-2 * min(1, max(0, Double($0 - 1020) / 120))) }?.0, .other(trip: "9", day: "20261222"))
+    }
+
+    func testTunnels() throws {
+        let planned = run("1", leaves: 1000), others = [run("2", leaves: 1600)]
+        // The phone thinks it's still at the station, but isn't sure
+        XCTAssertNil(follow(planned, others, from: 800, to: 1400, accuracy: 250) { _ in self.place(0.1) })
+        // Only a vague location until the train comes out of the tunnel
+        func surfacing(_ planned: LiveRun, _ others: [LiveRun], arrives: Int) -> TripFollower.Finding? {
+            var follower = TripFollower()
+            for now in stride(from: 800, through: 1500, by: 5) {
+                let isUnderground = now < arrives + 200
+                if isUnderground, now % 60 != 0 { continue }
+                let spot = LiveSpot(place: riding(arrives)(now), accuracy: isUnderground ? 1200 : 30, time: now)
+                if let found = follower.look(spot, planned: planned, others: others, places: places, at: now) { return found }
+            }
+            return nil
+        }
+        XCTAssertEqual(surfacing(planned, others, arrives: 1000), .boarded)
+        XCTAssertEqual(surfacing(run("1", leaves: 1600), [run("0", leaves: 1000)], arrives: 1000), .other(trip: "0", day: "20261222"))
+    }
+
+    func testCountsStopsWithoutASignal() {
+        let plan = plan()
+        func train(asOf: Int) -> LiveTrain {
+            LiveTrain(stops: ["A": .init(arrives: 1060, departs: 1080, isLive: true), "B": .init(arrives: 1360, departs: 1380, isLive: true),
+                              "C": .init(arrives: 1660, departs: 1680, isLive: true)], asOf: asOf)
+        }
+        // BART still lists the stop, so the train is still there
+        XCTAssertEqual(plan.status(trains: [train(asOf: 1370)], at: 1385).stopsLeft, 2)
+        // Nothing heard for a while: no waiting for BART to say that it left
+        XCTAssertEqual(plan.status(trains: [train(asOf: 1100)], at: 1379).stopsLeft, 2)
+        XCTAssertEqual(plan.status(trains: [train(asOf: 1100)], at: 1381).stopsLeft, 1)
+        XCTAssertEqual(train(asOf: 1100).updated(with: LiveTrain()).asOf, 1100)
+    }
+
+    func testDoesNotGoBackToAStop() {
+        let plan = plan()
+        func train(asOf: Int, b: Int, listsB: Bool = true) -> LiveTrain {
+            var stops: [String: LiveTrain.Stop] = ["C": .init(arrives: 1700, departs: 1720, isLive: true)]
+            if listsB { stops["B"] = .init(arrives: b - 20, departs: b, isLive: true) }
+            return LiveTrain(stops: stops, asOf: asOf)
+        }
+        // Said soon after the train should leave, even though BART still lists the stop
+        XCTAssertEqual(plan.status(trains: [train(asOf: 1370, b: 1380)], at: 1385).stopsLeft, 2)
+        XCTAssertEqual(plan.status(trains: [train(asOf: 1370, b: 1380)], at: 1391).stopsLeft, 1)
+        let left = plan.remembering([train(asOf: 1370, b: 1380)], at: 1391)[0]!
+        // A little later than that is still the same train leaving
+        XCTAssertEqual(plan.status(trains: [left.updated(with: train(asOf: 1390, b: 1405))], at: 1395).stopsLeft, 1)
+        XCTAssertEqual(plan.status(trains: [left.updated(with: train(asOf: 1390, b: 0, listsB: false))], at: 1395).stopsLeft, 1)
+        // But it hasn't left if BART says it takes minutes, such as when it stood still without a signal
+        XCTAssertEqual(plan.status(trains: [left.updated(with: train(asOf: 1390, b: 1600))], at: 1395).stopsLeft, 2)
+    }
+
+    /// 19th Street and 12th Street are less than a minute apart.
+    func testShortRides() {
+        let plan = LiveTripPlan(legs: [.init(trip: "1", day: "20261222", destination: "SFO Airport", color: "FFFF33", stops: [stop("A", 1000, 0), stop("B", 1300, 1), stop("C", 1380, 2)])])!
+        // Late at B, but expected at C two seconds after that
+        let train = LiveTrain(stops: ["B": .init(arrives: 1340, departs: 1400, isLive: true), "C": .init(arrives: 1402, departs: 1460, isLive: true)], asOf: 1390)
+        XCTAssertEqual(plan.status(trains: [train], at: 1399).stopsLeft, 2)
+        let status = plan.status(trains: [train], at: 1400)
+        XCTAssertEqual([status.stopsLeft, status.arrives], [1, 1430])
+        XCTAssertEqual(plan.status(trains: [train], at: 1440).phase, .riding)
+    }
+
+    func testDoesNotGuess() {
+        let planned = run("1", leaves: 1000), others = [run("2", leaves: 1600)]
+        XCTAssertNil(follow(planned, others, from: 800, to: 1400, accuracy: 1100, where: riding(1000))) // vague
+        XCTAssertNil(follow(planned, others, from: 800, to: 1400, age: 120, where: riding(1000))) // old
+        XCTAssertNil(follow(planned, others, from: 1100, to: 1400, where: riding(1000))) // never at the station: it could be a car
+        XCTAssertNil(follow(planned, others, from: 800, to: 1800) { self.place(0, aside: min(4, max(0, Double($0 - 900) / 100))) }) // walked off
+        // Two trains almost together, neither of them the planned one
+        XCTAssertNil(follow(run("1", leaves: 2000), [run("2", leaves: 1000), run("3", leaves: 1030)], from: 800, to: 1400, where: riding(1015)))
     }
 }

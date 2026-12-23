@@ -7,10 +7,15 @@ public struct LiveRequest: Codable, Hashable, Sendable {
         public let station: String
         /// Nil for both.
         public let direction: LiveDirection?
-        public init(station: String, direction: LiveDirection?) {
+        /// Only these trains, for someone going somewhere in particular. Nil for every train.
+        public let trains: [String]?
+        public init(station: String, direction: LiveDirection?, trains: [String]? = nil) {
             self.station = station
             self.direction = direction
+            self.trains = trains
         }
+        /// How `trains` names a train. The day of service is as GTFS writes it, such as "20261225".
+        public static func train(_ trip: String, on day: String) -> String { "\(day)_\(trip)" }
     }
     /// Where Apple delivers updates to this one Live Activity.
     public var token: String
@@ -18,8 +23,11 @@ public struct LiveRequest: Codable, Hashable, Sendable {
     public var isDevelopment: Bool
     public var trip: LiveTripPlan?
     public var station: Station?
+    /// Whether the phone says itself when the next stop is the one to get off at. Then the Live Activity only has to change.
+    public var isAlertedByApp: Bool?
 
-    public init(token: String, isDevelopment: Bool, trip: LiveTripPlan) {
+    public init(token: String, isDevelopment: Bool, trip: LiveTripPlan, isAlertedByApp: Bool? = nil) {
+        self.isAlertedByApp = isAlertedByApp
         self.token = token
         self.isDevelopment = isDevelopment
         self.trip = trip

@@ -27,11 +27,17 @@ public struct LiveTrain: Codable, Hashable, Sendable {
     /// By station, such as "ROCK".
     public var stops: [String: Stop]
     public var isCanceled: Bool
+    /// When BART said this. Nil if it isn't known.
+    public var asOf: Int?
 
-    public init(stops: [String: Stop] = [:], isCanceled: Bool = false) {
+    public init(stops: [String: Stop] = [:], isCanceled: Bool = false, asOf: Int? = nil) {
         self.stops = stops
         self.isCanceled = isCanceled
+        self.asOf = asOf
     }
+    /// Whether BART would have said by now that a train left. There's often no signal to hear it with in a tunnel, and then
+    /// the last predictions have to do.
+    func isUpToDate(at now: Int) -> Bool { asOf.map { now - $0 < 75 } ?? true }
 
     /// Adds newer predictions, and keeps the last ones for stops that aren't in them.
     public func updated(with newer: LiveTrain) -> LiveTrain {
@@ -43,9 +49,11 @@ public struct LiveTrain: Codable, Hashable, Sendable {
         stops.merge(newer.stops) { old, new in
             var new = new
             new.platform = new.platform ?? old.platform
+            // BART can go on listing a stop that a train just left. Only believe that it's still coming if that takes a while
+            if old.hasLeft, !new.hasLeft { new.hasLeft = (new.departs ?? new.arrives ?? 0) <= (newer.asOf ?? .max - 60) + 60 }
             return new
         }
-        return LiveTrain(stops: stops, isCanceled: newer.isCanceled)
+        return LiveTrain(stops: stops, isCanceled: newer.isCanceled, asOf: newer.asOf ?? asOf)
     }
 }
 
@@ -53,7 +61,7 @@ public struct LiveTrain: Codable, Hashable, Sendable {
 public enum LiveNames {
     /// Where a train is going, such as "SFO Airport". BART's name for it can list places on the way first.
     public static func destination(headsign: String?) -> String {
-        let destination = (headsign ?? "").components(separatedBy: " / ").last ?? ""
+        let destination = place((headsign ?? "").components(separatedBy: " / ").last ?? "")
         switch destination {
         case "San Francisco International Airport", "San Francisco Int'l Airport":
             return "SFO Airport"
@@ -62,6 +70,11 @@ public enum LiveNames {
         default:
             return destination
         }
+    }
+    /// A place without what BART adds in parentheses, such as "Millbrae" for "Millbrae (Caltrain Transfer Platform)".
+    public static func place(_ name: String) -> String {
+        guard let note = name.firstIndex(of: "("), note > name.startIndex else { return name }
+        return name[..<note].trimmingCharacters(in: .whitespaces)
     }
     /// The number of a platform such as "M16-2". Nil if BART lists it some other way.
     public static func platform(_ id: String) -> String? {
