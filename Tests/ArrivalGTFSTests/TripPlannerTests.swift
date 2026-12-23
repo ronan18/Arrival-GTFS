@@ -259,6 +259,45 @@ final class TripPlannerTests: XCTestCase {
         XCTAssertFalse(new.contains { $0.last!.endStopTimeId == trip.last!.endStopTimeId })
     }
 
+    func testCantGetOnACanceledTrain() async throws {
+        let core = ArrivalGTFSCore(db: db)
+        let (at, trip) = try tripWithChange()
+        let first = trip[0]
+        let live = RealtimeUpdates(day: at, cancelledTrips: [first.tripId])
+        func path(next: String?, live: RealtimeUpdates?) async -> [Connection]? {
+            await core.findPath(aboard: first.tripId, on: at, from: "ROCK", next: next, to: "FTVL", realtime: live)
+        }
+        let usual = await path(next: nil, live: nil), canceled = await path(next: nil, live: live)
+        XCTAssertEqual(usual?.first?.tripId, first.tripId)
+        XCTAssertNil(canceled)
+        // Someone on it already stays on until they can change
+        let aboard = await path(next: first.endStation, live: live)
+        XCTAssertEqual(aboard?.first?.tripId, first.tripId)
+        XCTAssertEqual(aboard?.last?.endStation, "FTVL")
+        // BART uses the same numbers every day
+        let tomorrow = await path(next: nil, live: RealtimeUpdates(day: at.addingTimeInterval(24 * 3600), cancelledTrips: [first.tripId]))
+        XCTAssertEqual(tomorrow?.first?.tripId, first.tripId)
+    }
+
+    /// Using the same hops for every station along a ride can't change what is found.
+    func testTimetableFindsTheSameTrips() {
+        let planner = TripPlanner(db: db)
+        for start in ["08:00:00", "23:30:00"] {
+            let from = time(start), end = from.addingTimeInterval(90 * 60)
+            let timetable = TripPlanner.Timetable(planner, from: from, to: end)
+            for minutes in [0.0, 25, 90] {
+                for (a, b) in [("ROCK", "FTVL"), ("RICH", "ANTC"), ("SFIA", "BERY"), ("OAKL", "DUBL")] {
+                    let at = from.addingTimeInterval(minutes * 60)
+                    func ids(_ timetable: TripPlanner.Timetable?) -> [[String]] {
+                        planner.trips(from: a, to: b, at: at, backwards: false, count: 1, timetable: timetable).map { $0.map(\.startStopTimeId) }
+                    }
+                    XCTAssertFalse(ids(nil).isEmpty)
+                    XCTAssertEqual(ids(timetable), ids(nil), "\(a) \(b) \(at)")
+                }
+            }
+        }
+    }
+
     func testBoardFollowsLiveTrains() async throws {
         let core = ArrivalGTFSCore(db: db)
         let station = try XCTUnwrap(db.stations.byStopID("ROCK"))

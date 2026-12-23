@@ -26,6 +26,11 @@ public struct GTFSFeedStatus: Equatable, Sendable {
         public let downloaded: Date?
         /// Space used on this device, in bytes.
         public let size: Int?
+
+        /// Whether its last day of service is over, so there are no more trains in it.
+        public func hasEnded(at time: Date = Date()) -> Bool {
+            ServiceDay(containing: time).noon > lastDay
+        }
     }
 
     public let current: Feed
@@ -228,6 +233,8 @@ public actor GTFSFeedStore {
         try JSONEncoder().encode(feed).write(to: unpacked.appendingPathComponent(Self.infoFile))
 
         let today = ServiceDay(containing: now()).gtfsDate
+        // Without any trains left, it is no better than whatever there is already
+        guard feed.lastDay >= today else { return false }
         if let current = info(.current), feed.firstDay > today, current.lastDay >= today {
             try move(unpacked, to: .next)
             return false
@@ -306,6 +313,10 @@ public actor GTFSFeedStore {
             defer { try? FileManager.default.removeItem(at: early) }
             guard installBundled() else { return false }
             if info(.next) == nil { try? move(early, to: .next) }
+            return true
+        }
+        // An update of the app can come with a newer one than was downloaded
+        if let current = info(.current), current.lastDay < today, info(.next).map({ $0.firstDay > today }) ?? true, installBundled() {
             return true
         }
         guard let next = info(.next) else { return false }

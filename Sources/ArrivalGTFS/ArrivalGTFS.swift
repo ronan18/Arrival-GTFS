@@ -184,11 +184,13 @@ public class ArrivalGTFSCore {
     /// - Parameter tripId: the train, and `day` is any time on its day of service.
     /// - Parameter station: where they get on.
     /// - Parameter next: the first station where they can still get off. Nil for the one after `station`.
-    /// - Returns: every hop from `station` on. Nil if there is no way from this train.
+    /// - Returns: every hop from `station` on. Nil if there is no way from this train, or it was canceled before they got on.
     public func findPath(aboard tripId: String, on day: Date, from station: String, next: String? = nil, to destination: String, realtime: RealtimeUpdates? = nil, extraTimeToChange: TimeInterval = 0) async -> [Connection]? {
         let day = ServiceDay(containing: day)
         let live = realtime.flatMap { ServiceDay(containing: $0.day).gtfsDate == day.gtfsDate ? $0 : nil }
         guard let trip = self.db.trips.byTripID(tripId) else { return nil }
+        // Someone who is on it already can only stay on
+        if next == nil, live?.cancelledTrips.contains(tripId) == true { return nil }
         let planner = TripPlanner(db: self.db, realtime: realtime, extraTimeToChange: extraTimeToChange)
         let visits = planner.visits(self.db.stopTimes.byTripID(tripId) ?? [], on: day, live: live)
         guard let start = visits.firstIndex(where: { $0.stop.stopId == station }), start + 1 < visits.count else { return nil }
@@ -201,13 +203,15 @@ public class ArrivalGTFSCore {
         let first = next.flatMap { next in visits.firstIndex { $0.stop.stopId == next } }.map { max($0, start + 1) } ?? start + 1
         if let end = visits.indices[first...].first(where: { visits[$0].stop.stopId == destination }) { return ride(to: end) }
         
+        let timetable = TripPlanner.Timetable(planner, from: Date(timeIntervalSinceReferenceDate: visits[first].arrival),
+                                              to: Date(timeIntervalSinceReferenceDate: visits[visits.count - 1].arrival))
         var best: [Connection]?
         for index in visits.indices[first...] where visits[index].stop.dropOffType != .noDropOffAvailable {
             let arrival = Date(timeIntervalSinceReferenceDate: visits[index].arrival)
             // Every other way takes longer from here on
             if let end = best?.last?.expectedEndTime, arrival >= end { break }
             let onward = planner.trips(from: visits[index].stop.stopId, to: destination, at: arrival, backwards: false, count: 1,
-                                       arriving: .init(tripId: tripId, day: day, routeID: trip.routeId, visit: visits[index]))
+                                       arriving: .init(tripId: tripId, day: day, routeID: trip.routeId, visit: visits[index]), timetable: timetable)
             guard let rest = onward.first, let end = rest.last?.expectedEndTime else { continue }
             if end < best?.last?.expectedEndTime ?? .distantFuture { best = ride(to: index) + rest }
         }

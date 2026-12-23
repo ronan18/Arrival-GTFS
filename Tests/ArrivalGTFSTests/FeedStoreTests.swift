@@ -262,6 +262,63 @@ final class FeedStoreTests: XCTestCase {
         }
     }
 
+    func testExpiredScheduleDoesntReplaceAnything() async throws {
+        publish("autumn", from: "20250901", to: "20251231")
+        let fresh = makeStore(Clock("20260105"))
+        let nothing = try await fresh.update()
+        XCTAssertNil(nothing)
+        let bundled = await fresh.load()
+        XCTAssertGreaterThan(bundled.trips.all.count, 1)
+
+        let store = makeStore(Clock("20260105"))
+        publish("winter", from: "20260101", to: "20260131")
+        _ = try await store.update()
+        publish("autumn", from: "20250901", to: "20260104")
+        let changed = try await store.update(force: true)
+        XCTAssertNil(changed)
+        let kept = await store.load()
+        XCTAssertEqual(kept.trips.all.map(\.serviceId), ["winter"])
+        // One that ends today still has trains
+        publish("today", from: "20250901", to: "20260105")
+        let last = try await store.update(force: true)
+        XCTAssertEqual(last?.trips.all.map(\.serviceId), ["today"])
+    }
+
+    func testBundledScheduleReplacesAnExpiredOne() async throws {
+        let clock = Clock("20261120")
+        publish("autumn", from: "20261101", to: "20261130")
+        _ = try await makeStore(clock).update()
+        clock.now = date("20261130 23:00")
+        let last = await makeStore(clock).load()
+        XCTAssertEqual(last.trips.all.map(\.serviceId), ["autumn"])
+        // Even with no connection
+        clock.now = date("20261223 12:00")
+        let store = makeStore(clock)
+        let db = await store.load()
+        XCTAssertGreaterThan(db.trips.all.count, 100)
+        let status = await store.status()
+        XCTAssertEqual(status?.current.hasEnded(at: clock.now), false)
+    }
+
+    func testKnowsWhenAScheduleHasEnded() async throws {
+        let clock = Clock("20270105")
+        publish("winter", from: "20270101", to: "20270110")
+        let store = makeStore(clock)
+        _ = try await store.update()
+        let found = await store.status(), current = try XCTUnwrap(found).current
+        XCTAssertFalse(current.hasEnded(at: date("20270110 12:00")))
+        // The last trains run past midnight
+        XCTAssertFalse(current.hasEnded(at: date("20270111 01:00")))
+        XCTAssertTrue(current.hasEnded(at: date("20270111 04:00")))
+        // Neither one has any trains by now, so it stays until there is a new one
+        clock.now = date("20270201 12:00")
+        let kept = await makeStore(clock).load()
+        XCTAssertEqual(kept.trips.all.map(\.serviceId), ["winter"])
+        publish("spring", from: "20270201", to: "20270601")
+        let new = try await makeStore(clock).update()
+        XCTAssertEqual(new?.trips.all.map(\.serviceId), ["spring"])
+    }
+
     func testReportsStages() async throws {
         let stages = Stages()
         publish("winter", from: "20260101", to: "20260131")
@@ -321,6 +378,20 @@ final class ScheduleTests: XCTestCase {
         XCTAssertEqual(core.db.stations.byStopID("ROCK")?.stopName, "Rockridge")
         XCTAssertEqual(core.db.stations.stationID(forStop: "A10-1"), "LAKE")
         XCTAssertTrue(core.db.stopTimes.all.allSatisfy { core.db.stations.byStopID($0.stopId) != nil })
+    }
+
+    func testCalendarDates() throws {
+        let keys = GTFSCalendar.requiredColumns
+        func calendar(_ start: String, _ end: String) -> GTFSCalendar {
+            GTFSCalendar(line: CSVLine(keys: keys, values: ["a", "1", "1", "1", "1", "1", "1", "1", start, end]))
+        }
+        let service = calendar("20260307", "20261225")
+        XCTAssertEqual(service.startDate, date("20260307 00:00"))
+        XCTAssertEqual(service.endDate, date("20261225 00:00"))
+        for (day, runs) in [("20260306", false), ("20260307", true), ("20261225", true), ("20261226", false)] {
+            XCTAssertEqual(service.runs(on: try XCTUnwrap(ServiceDay(gtfsDate: day))), runs, day)
+        }
+        XCTAssertFalse(calendar("bad", "bad").runs(on: try XCTUnwrap(ServiceDay(gtfsDate: "20261225"))))
     }
 
     func testHolidaysUseTheCalendarExceptions() {

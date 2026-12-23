@@ -416,14 +416,13 @@ public struct GTFSCalendar: Codable, FromCSVLine, Equatable, Hashable {
         friday = ServiceAvailable.from(line["friday"]!)
         saturday = ServiceAvailable.from(line["saturday"]!)
         sunday = ServiceAvailable.from(line["sunday"]!)
-       
-        let dateFormatter = DateFormatter()
-        dateFormatter.timeZone = .bart
-        dateFormatter.dateFormat = "yyyyMMdd"
-        
-        startDate = dateFormatter.date(from: line["start_date"]!) ?? .distantPast
-        endDate = dateFormatter.date(from: line["end_date"]!) ?? .distantPast
-        
+        startDate = GTFSCalendar.midnight(line["start_date"]!)
+        endDate = GTFSCalendar.midnight(line["end_date"]!)
+    }
+
+    /// Not a DateFormatter, because by default that reads years in the calendar the device is set to, such as the Buddhist one.
+    private static func midnight(_ date: String) -> Date {
+        ServiceDay(gtfsDate: date).map { ServiceDay.calendar.startOfDay(for: $0.noon) } ?? .distantPast
     }
 }
 

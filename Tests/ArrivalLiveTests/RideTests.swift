@@ -42,14 +42,14 @@ final class RideTests: XCTestCase {
             XCTAssertLessThan(share - last, 0.02)
             last = share
         }
-        XCTAssertEqual(last, later.progress(at: 160, length: 4000), accuracy: 0.001)
+        XCTAssertEqual(last, later.progress(at: 160, length: 4000), accuracy: 0.003)
         // It has left already: first to the station, then on
         let next = position("B", "C", 150, 350)
         XCTAssertEqual(glide.show(next, at: 161, length: length).train.to, "B")
-        for time in 162...190 { _ = glide.show(next, at: Double(time), length: length) }
-        let now = glide.show(next, at: 191, length: length)
+        for time in 162...229 { _ = glide.show(next, at: Double(time), length: length) }
+        let now = glide.show(next, at: 230, length: length)
         XCTAssertEqual(now.train.to, "C")
-        XCTAssertEqual(now.share, next.progress(at: 191, length: 4000), accuracy: 0.01)
+        XCTAssertEqual(now.share, next.progress(at: 230, length: 4000), accuracy: 0.01)
         XCTAssertFalse(next.isOverdue(at: 400))
         XCTAssertTrue(next.isOverdue(at: 440))
     }

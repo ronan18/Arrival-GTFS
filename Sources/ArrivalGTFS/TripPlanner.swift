@@ -67,6 +67,30 @@ struct TripPlanner {
         var day: ServiceDay { run.day }
     }
 
+    /// The hops for searches that start at different times during a ride. Finding and sorting them takes most of the time
+    /// of a search, so they are only looked up once.
+    final class Timetable {
+        private let planner: TripPlanner
+        private let start: Date
+        private let length: TimeInterval
+        private var known: [TimeInterval: [Hop]] = [:]
+
+        /// - Parameter start: the earliest that any of the searches starts, and `end` is the latest.
+        init(_ planner: TripPlanner, from start: Date, to end: Date) {
+            self.planner = planner
+            self.start = start
+            self.length = max(0, end.timeIntervalSince(start))
+        }
+
+        /// Every hop within `window` of any of the searches.
+        func hops(window: TimeInterval) -> [Hop] {
+            if let hops = known[window] { return hops }
+            let hops = planner.hops(around: start, backwards: false, window: length + window)
+            known[window] = hops
+            return hops
+        }
+    }
+
     /// A train running on a day.
     final class Run {
         let day: ServiceDay
@@ -152,14 +176,15 @@ struct TripPlanner {
 
     /// - Parameter backwards: find trips that arrive by `time`, latest first, instead of ones that leave after it.
     /// - Parameter arriving: the train someone gets off at `from`, to leave enough time to change. Only when not `backwards`.
+    /// - Parameter timetable: hops to use again, if it covers `time`. Only when not `backwards`.
     /// - Returns: up to `count` trips in time order. None is beaten by another that leaves no sooner, arrives no
     ///   later and has no more changes.
     func trips(from: String, to: String, at time: Date, backwards: Bool, count: Int,
-               arriving: Arriving? = nil) -> [[Connection]] {
+               arriving: Arriving? = nil, timetable: Timetable? = nil) -> [[Connection]] {
         guard from != to, count > 0 else { return [] }
         // Usually a few hours is enough. Overnight or on a day without service, the next train can be much further away.
         for window in [4.0, 12.0, 36.0] {
-            let hops = self.hops(around: time, backwards: backwards, window: window * 3600)
+            let hops = timetable?.hops(window: window * 3600) ?? self.hops(around: time, backwards: backwards, window: window * 3600)
             let found = trips(in: hops, from: from, to: to, at: time, backwards: backwards, count: count, arriving: arriving)
             if !found.isEmpty { return found }
         }

@@ -77,7 +77,7 @@ public enum TrainMotion {
     }
 }
 
-/// Keeps trains on a map from jumping when their times change: they catch up within a few seconds, and never go back.
+/// Keeps trains on a map from jumping when their times change: they catch up little by little, and never go back.
 public struct TrainGlide: Sendable {
     private struct Shown {
         var train: SystemNow.Position
@@ -85,8 +85,10 @@ public struct TrainGlide: Sendable {
         var time: Double
     }
     private var shown: [String: Shown] = [:]
-    /// In seconds.
-    private static let pace = 4.0
+    /// How long getting to the right place takes, in seconds.
+    private static let pace = 12.0
+    /// The same for getting to a station that a train has already left.
+    private static let hurry = 4.0
     public init() {}
 
     /// Where to show a train: on its way from and to these stations, and how much of that it has done.
@@ -105,7 +107,7 @@ public struct TrainGlide: Sendable {
             last.train = train
         } else if last.train.to == train.from {
             // First to the station it has already left
-            last.share += passed / Self.pace
+            last.share += passed / Self.hurry
             if last.train.from == nil || last.share >= 1 { (last.train, last.share) = (train, 0) }
         } else {
             (last.train, last.share) = (train, target)
