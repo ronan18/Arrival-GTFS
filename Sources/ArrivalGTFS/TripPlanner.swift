@@ -18,13 +18,16 @@ public struct RealtimeUpdates: Sendable {
     /// `StopTime.id`s of stops that trains will pass without stopping.
     public var skippedStops: Set<String>
     public var cancelledTrips: Set<String>
+    /// The platforms trains are really using, by `StopTime.id`. Changing trains can take longer because of one.
+    public var platforms: [String: String]
 
     public init(day: Date = Date(), delays: [String: Delay] = [:], skippedStops: Set<String> = [],
-                cancelledTrips: Set<String> = []) {
+                cancelledTrips: Set<String> = [], platforms: [String: String] = [:]) {
         self.day = day
         self.delays = delays
         self.skippedStops = skippedStops
         self.cancelledTrips = cancelledTrips
+        self.platforms = platforms
     }
 }
 
@@ -58,6 +61,8 @@ struct TripPlanner {
         var end: StopTime { run.visits[position + 1].stop }
         var startDelay: TimeInterval { run.visits[position].departureDelay }
         var endDelay: TimeInterval { run.visits[position + 1].arrivalDelay }
+        var startPlatform: String { run.visits[position].platform }
+        var endPlatform: String { run.visits[position + 1].platform }
         var routeID: String { run.routeID }
         var day: ServiceDay { run.day }
     }
@@ -101,6 +106,24 @@ struct TripPlanner {
         let toRoute: String
     }
 
+    /// Someone getting off a train, who still has to get to the next one.
+    struct Arriving {
+        let tripId: String
+        let day: ServiceDay
+        let routeID: String
+        let visit: Visit
+    }
+
+    /// Platforms on the same island, where changing trains is only a walk across. Going between any others can mean
+    /// taking the stairs down and up again. BART's schedule doesn't say which these are.
+    private static let islands: [String: Int] = {
+        let islands = [["K10-1", "K10-3"], ["K20-1", "K20-3"], ["K30-1", "K30-3"], ["K30-2", "K30-4"],
+                       ["A10-1", "A10-2"], ["A30-1", "A30-2"], ["A50-1", "A50-2"], ["Y10-1", "Y10-2", "Y10-3"]]
+        return Dictionary(uniqueKeysWithValues: islands.enumerated().flatMap { index, platforms in platforms.map { ($0, index) } })
+    }()
+    /// The least time to get to a platform that isn't on the same island.
+    static let timeBetweenIslands: TimeInterval = 2 * 60
+
     /// No trip on BART needs this many. It keeps odd data from producing absurd ones.
     static let maximumRides = 5
     /// Trains that are later than this aren't looked for.
@@ -125,28 +148,30 @@ struct TripPlanner {
     }
 
     /// - Parameter backwards: find trips that arrive by `time`, latest first, instead of ones that leave after it.
+    /// - Parameter arriving: the train someone gets off at `from`, to leave enough time to change. Only when not `backwards`.
     /// - Returns: up to `count` trips in time order. None is beaten by another that leaves no sooner, arrives no
     ///   later and has no more changes.
-    func trips(from: String, to: String, at time: Date, backwards: Bool, count: Int) -> [[Connection]] {
+    func trips(from: String, to: String, at time: Date, backwards: Bool, count: Int,
+               arriving: Arriving? = nil) -> [[Connection]] {
         guard from != to, count > 0 else { return [] }
         // Usually a few hours is enough. Overnight or on a day without service, the next train can be much further away.
         for window in [4.0, 12.0, 36.0] {
             let hops = self.hops(around: time, backwards: backwards, window: window * 3600)
-            let found = trips(in: hops, from: from, to: to, at: time, backwards: backwards, count: count)
+            let found = trips(in: hops, from: from, to: to, at: time, backwards: backwards, count: count, arriving: arriving)
             if !found.isEmpty { return found }
         }
         return []
     }
 
     private func trips(in hops: [Hop], from: String, to: String, at time: Date, backwards: Bool,
-                       count: Int) -> [[Connection]] {
+                       count: Int, arriving: Arriving?) -> [[Connection]] {
         let origin = backwards ? to : from
         let destination = backwards ? from : to
         var earliest = (backwards ? -1 : 1) * time.timeIntervalSinceReferenceDate
 
         var found: [(arrival: TimeInterval, rides: [ClosedRange<Int>])] = []
         while true {
-            guard let trip = bestTrip(in: hops, from: origin, to: destination, at: earliest, backwards: backwards) else {
+            guard let trip = bestTrip(in: hops, from: origin, to: destination, at: earliest, backwards: backwards, arriving: arriving) else {
                 break
             }
             // The last one arrives no sooner, so it is pointless if this one leaves later without more changes
@@ -176,7 +201,7 @@ struct TripPlanner {
     /// The trip that arrives soonest when leaving at or after `earliest`. Of those, the one with the fewest
     /// changes, then the one whose tightest change has the most time to spare.
     private func bestTrip(in hops: [Hop], from origin: String, to destination: String, at earliest: TimeInterval,
-                          backwards: Bool) -> (arrival: TimeInterval, rides: [ClosedRange<Int>])? {
+                          backwards: Bool, arriving: Arriving?) -> (arrival: TimeInterval, rides: [ClosedRange<Int>])? {
         var reached: [Reached] = []
         var ways: [String: [Int]] = [:]
         var aboard: [Int: Aboard] = [:]
@@ -195,8 +220,9 @@ struct TripPlanner {
 
             if hop.canBoard {
                 if hop.from == origin {
-                    if aboard[hop.tripKey] == nil {
-                        aboard[hop.tripKey] = Aboard(board: index, previous: nil, rides: 1, slack: Self.ampleSlack)
+                    let spare = arriving.map { spareTime(from: $0, to: hop) } ?? Self.ampleSlack
+                    if aboard[hop.tripKey] == nil, spare >= 0 {
+                        aboard[hop.tripKey] = Aboard(board: index, previous: nil, rides: 1, slack: min(spare, Self.ampleSlack))
                     }
                 } else {
                     // Even when already aboard, getting on here instead can mean fewer changes or a safer one
@@ -250,19 +276,38 @@ struct TripPlanner {
 
     /// The platform where the scan gets off.
     private func platform(of hop: Hop, _ backwards: Bool) -> String {
-        backwards ? hop.start.platformId : hop.end.platformId
+        backwards ? hop.startPlatform : hop.endPlatform
     }
 
-    /// How long it takes to change trains: BART's published time, plus a margin. Infinite if it isn't possible.
+    /// Time left over when changing to a train. Negative if there isn't enough, or it is the same train.
+    private func spareTime(from: Arriving, to: Hop) -> TimeInterval {
+        guard to.start.tripId != from.tripId || to.day.gtfsDate != from.day.gtfsDate else { return -.infinity }
+        return to.departure - from.visit.arrival
+            - timeToChange(from: from.visit.platform, of: from.routeID, to: to.startPlatform, of: to.routeID, isLive: from.visit.isLive || to.isLive)
+    }
+
     func timeToChange(from: Hop, to: Hop) -> TimeInterval {
-        let fromPlatform = from.end.platformId, toPlatform = to.start.platformId
-        let published = changes[Change(fromPlatform: fromPlatform, toPlatform: toPlatform,
-                                       fromRoute: from.routeID, toRoute: to.routeID)]
+        timeToChange(from: from.endPlatform, of: from.routeID, to: to.startPlatform, of: to.routeID, isLive: from.isLive || to.isLive)
+    }
+
+    /// How long it takes to change trains: BART's published time plus a margin, and enough to take the stairs if the
+    /// platforms aren't next to each other. Infinite if it isn't possible.
+    private func timeToChange(from fromPlatform: String, of fromRoute: String, to toPlatform: String, of toRoute: String,
+                              isLive: Bool) -> TimeInterval {
+        let published = changes[Change(fromPlatform: fromPlatform, toPlatform: toPlatform, fromRoute: fromRoute, toRoute: toRoute)]
             ?? changes[Change(fromPlatform: fromPlatform, toPlatform: toPlatform, fromRoute: "", toRoute: "")]
             ?? 60
         // Where BART lists 0, trains are scheduled to meet a minute apart. Live times move by a few seconds, which
         // doesn't break that
-        return published + (from.isLive || to.isLive ? 30 : 60)
+        let time = published + (isLive ? 30 : 60)
+        // It also lists 0 between platforms that are on different levels or islands
+        return Self.isSameIsland(fromPlatform, toPlatform) ? time : max(time, Self.timeBetweenIslands)
+    }
+
+    private static func isSameIsland(_ a: String, _ b: String) -> Bool {
+        if a == b { return true }
+        guard let island = islands[a] else { return false }
+        return island == islands[b]
     }
 
     /// Every hop within `window` of `time`, in the order the scan needs.
@@ -310,6 +355,8 @@ struct TripPlanner {
     /// A train stopping at a station, when it is expected to.
     struct Visit {
         let stop: StopTime
+        /// The one the train really uses, if that is known.
+        let platform: String
         let arrival: TimeInterval
         let departure: TimeInterval
         let arrivalDelay: TimeInterval
@@ -334,7 +381,9 @@ struct TripPlanner {
             // Predictions for different stops can disagree, but a train can't go back in time
             let arrival = max(arrives + arrivalDelay, visits.last?.departure ?? -.infinity)
             let departure = max(departs + departureDelay, arrival)
-            visits.append(Visit(stop: stop, arrival: arrival, departure: departure, arrivalDelay: arrival - arrives,
+            // A station on its own doesn't say which platform
+            let platform = live?.platforms[stop.id].flatMap { $0 == stop.stopId ? nil : $0 } ?? stop.platformId
+            visits.append(Visit(stop: stop, platform: platform, arrival: arrival, departure: departure, arrivalDelay: arrival - arrives,
                                 departureDelay: departure - departs, isLive: delay != nil))
         }
         return visits

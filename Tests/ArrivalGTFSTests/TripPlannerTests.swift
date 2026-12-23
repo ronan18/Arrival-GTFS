@@ -114,6 +114,70 @@ final class TripPlannerTests: XCTestCase {
         XCTAssertGreaterThan(checked, 50)
     }
 
+    /// Every platform change in some trips, and the time there is for it.
+    private func platformChanges(_ trips: [[Connection]], live: RealtimeUpdates? = nil) -> [(from: String, to: String, time: TimeInterval)] {
+        func platform(_ id: String) -> String { live?.platforms[id] ?? db.stopTimes.byStopTimeID(id)!.platformId }
+        return trips.flatMap { trip in
+            zip(rides(trip), rides(trip).dropFirst()).map { a, b in
+                (platform(a.last!.endStopTimeId), platform(b[0].startStopTimeId), b[0].expectedStartTime.timeIntervalSince(a.last!.expectedEndTime))
+            }
+        }
+    }
+
+    func testLeavesTimeForStairs() {
+        // Repeatable, uneven delays, so that trains that don't usually meet do
+        var delays: [String: RealtimeUpdates.Delay] = [:]
+        for (index, trip) in db.trips.all.enumerated() where index % 3 != 0 {
+            let late = TimeInterval((index * 37) % 480)
+            for stop in db.stopTimes.byTripID(trip.tripId) ?? [] { delays[stop.id] = .init(arrival: late, departure: late) }
+        }
+        let live = RealtimeUpdates(day: Self.day.noon, delays: delays)
+        let sameIsland: [Set<String>] = [["K30-1", "K30-3"], ["K30-2", "K30-4"], ["K20-1", "K20-3"], ["K10-1", "K10-3"]]
+        var stairs = 0, across = 0
+        for (from, to) in [("RICH", "ANTC"), ("DBRK", "ROCK"), ("ANTC", "RICH"), ("ROCK", "DBRK"), ("ROCK", "FTVL"), ("FTVL", "ROCK")] {
+            for hour in ["08", "10", "13", "16", "18"] {
+                for change in platformChanges(plan(from, to, time("\(hour):00:00"), live: live), live: live) where "K10K20K30".contains(change.from.prefix(3)) {
+                    if change.from == change.to || sameIsland.contains([change.from, change.to]) {
+                        across += 1
+                    } else {
+                        stairs += 1
+                        XCTAssertGreaterThanOrEqual(change.time, 120, "\(change)")
+                    }
+                }
+            }
+        }
+        XCTAssertGreaterThan(stairs, 10)
+        XCTAssertGreaterThan(across, 10)
+    }
+
+    func testPlatformChangeBreaksTimedTransfer() throws {
+        // A minute is enough to walk across at MacArthur, but not once the next train moves to the other island
+        let at = time("10:00:00")
+        let trip = try XCTUnwrap(plan("ROCK", "FTVL", at, count: 10).first { platformChanges([$0]).contains { $0.time < 120 } })
+        let next = rides(trip)[1][0]
+        let live = RealtimeUpdates(day: at, platforms: [next.startStopTimeId: "K30-1"])
+        XCTAssertFalse(plan("ROCK", "FTVL", at, count: 10, live: live).contains { $0.map(\.startStopTimeId) == trip.map(\.startStopTimeId) })
+    }
+
+    func testChangesFromATrainLikeAnyOther() async throws {
+        let core = ArrivalGTFSCore(db: db)
+        // The timed transfer that the trip was planned with
+        let trip = try XCTUnwrap(plan("ROCK", "FTVL", time("10:00:00"), count: 10).first { platformChanges([$0]).contains { $0.time < 120 } })
+        let aboard = await core.findPath(aboard: trip[0].tripId, on: Self.day.noon, from: "ROCK", to: "FTVL")
+        XCTAssertEqual(aboard?.last?.endTime, trip.last?.endTime)
+        // The airport train is a longer walk
+        var checked = 0
+        for hour in 8...20 {
+            let first = try XCTUnwrap(plan("FTVL", "COLS", time("\(String(format: "%02d", hour)):00:00")).first)
+            guard let path = await core.findPath(aboard: first[0].tripId, on: Self.day.noon, from: "FTVL", to: "OAKL") else { continue }
+            for (a, b) in zip(rides(path), rides(path).dropFirst()) where a.last?.endStation == "COLS" {
+                XCTAssertGreaterThanOrEqual(b[0].startTime.timeIntervalSince(a.last!.endTime), 300)
+                checked += 1
+            }
+        }
+        XCTAssertGreaterThan(checked, 5)
+    }
+
     func testNoTripIsBeatenByAnother() {
         for (from, to) in [("ROCK", "WARM"), ("RICH", "MLBR"), ("DUBL", "OAKL"), ("ANTC", "BERY"), ("NBRK", "SFIA")] {
             for backwards in [false, true] {

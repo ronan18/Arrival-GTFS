@@ -205,10 +205,9 @@ public class ArrivalGTFSCore {
             let arrival = Date(timeIntervalSinceReferenceDate: visits[index].arrival)
             // Every other way takes longer from here on
             if let end = best?.last?.expectedEndTime, arrival >= end { break }
-            // Enough to get to another platform
-            let onward = planner.trips(from: visits[index].stop.stopId, to: destination, at: arrival.addingTimeInterval(120), backwards: false, count: 1)
-            // Getting back on the same train isn't a change
-            guard let rest = onward.first, let end = rest.last?.expectedEndTime, rest[0].tripId != tripId else { continue }
+            let onward = planner.trips(from: visits[index].stop.stopId, to: destination, at: arrival, backwards: false, count: 1,
+                                       arriving: .init(tripId: tripId, day: day, routeID: trip.routeId, visit: visits[index]))
+            guard let rest = onward.first, let end = rest.last?.expectedEndTime else { continue }
             if end < best?.last?.expectedEndTime ?? .distantFuture { best = ride(to: index) + rest }
         }
         return best

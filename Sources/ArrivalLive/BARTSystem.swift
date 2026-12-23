@@ -43,17 +43,22 @@ public struct SystemNow: Codable, Equatable, Sendable {
         /// Unix times.
         public let left: Int
         public let arrives: Int
+        /// When it should leave the next station again. Nil from a server that doesn't have this yet.
+        public let leaves: Int?
         /// In seconds.
         public let delay: Int
-        public init(id: String, line: String, destination: String, from: String?, to: String, left: Int, arrives: Int, delay: Int) {
+        public init(id: String, line: String, destination: String, from: String?, to: String, left: Int, arrives: Int, leaves: Int? = nil, delay: Int) {
             (self.id, self.line, self.destination, self.from, self.to) = (id, line, destination, from, to)
-            (self.left, self.arrives, self.delay) = (left, arrives, delay)
+            (self.left, self.arrives, self.leaves, self.delay) = (left, arrives, leaves, delay)
         }
         /// How much of the way to the next station it has done, from 0 to 1.
-        public func progress(at time: Double) -> Double {
+        /// - Parameter length: how far it is, in meters.
+        public func progress(at time: Double, length: Double) -> Double {
             guard from != nil, arrives > left else { return 1 }
-            return min(max((time - Double(left)) / Double(arrives - left), 0), 1)
+            return TrainMotion.share(after: time - Double(left), of: Double(arrives - left), length: length)
         }
+        /// It should have left by now but hasn't, so it could be waiting anywhere before the station too.
+        public func isOverdue(at time: Double) -> Bool { leaves.map { time > Double($0 + 60) } ?? false }
     }
     public struct Alert: Codable, Equatable, Sendable {
         public let text: String
@@ -61,6 +66,15 @@ public struct SystemNow: Codable, Equatable, Sendable {
         public let first: Int
         public let last: Int
         public init(text: String, first: Int, last: Int) { (self.text, self.first, self.last) = (text, first, last) }
+    }
+
+    /// How far off the estimates were, by phones that were on the train.
+    public struct Check: Codable, Equatable, Sendable {
+        /// From one station to the next.
+        public let stretches: Int
+        /// On average, in meters.
+        public let off: Int
+        public init(stretches: Int, off: Int) { (self.stretches, self.off) = (stretches, off) }
     }
 
     /// How it was at one moment.
@@ -81,6 +95,8 @@ public struct SystemNow: Codable, Equatable, Sendable {
     public var lines: [Line] = []
     /// Nil from a server that doesn't have this yet.
     public var positions: [Position]?
+    /// Nil until someone has shared a ride.
+    public var check: Check?
     /// The latest ones first.
     public var lateTrains: [Train] = []
     /// BART says these don't run.
