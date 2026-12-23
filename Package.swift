@@ -15,6 +15,10 @@ let package = Package(
         .library(
             name: "ArrivalGTFS",
             targets: ["ArrivalGTFS"]),
+        // What the app, its Live Activities and the server that updates them all agree on. Also builds on Linux.
+        .library(
+            name: "ArrivalLive",
+            targets: ["ArrivalLive"]),
     ],
  
     dependencies: [
@@ -29,8 +33,12 @@ let package = Package(
         .target(
             name: "ArrivalGTFS", dependencies: [.product(name: "SwiftProtobuf", package: "swift-protobuf")], resources: [.process("db/gtfs/")]),
           
+        .target(name: "ArrivalLive"),
         .testTarget(
             name: "ArrivalGTFSTests",
             dependencies: ["ArrivalGTFS"]),
+        .testTarget(
+            name: "ArrivalLiveTests",
+            dependencies: ["ArrivalLive"]),
     ]
 )

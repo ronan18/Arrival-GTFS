@@ -38,3 +38,9 @@ public extension Date {
         return formatter.string(for: self) ?? ""
     }
 }
+public extension Date {
+    /// The day of service this is part of, as GTFS writes it. For example "20261225".
+    var bartServiceDay: String {
+        ServiceDay(containing: self).gtfsDate
+    }
+}
