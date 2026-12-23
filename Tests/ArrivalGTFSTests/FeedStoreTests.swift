@@ -124,6 +124,50 @@ final class FeedStoreTests: XCTestCase {
         XCTAssertNil(damaged)
     }
 
+    /// BART published the schedule for January 11 on December 23, and took the one before away.
+    func testNewInstallKeepsTheBundledScheduleUntilTheNextStarts() async throws {
+        let clock = Clock("20261223")
+        publish("january", from: "20270111", to: "20270806")
+        let store = makeStore(clock)
+        let first = await store.load()
+        let changed = try await store.update()
+        XCTAssertNil(changed)
+        let status = await store.status()
+        XCTAssertNil(status?.current.name)
+        XCTAssertEqual(status?.next?.firstDay, date("20270111 12:00"))
+
+        // The next time the app opens, also with a quick board
+        let again = makeStore(clock)
+        let db = await again.load()
+        XCTAssertEqual(db.trips.all.count, first.trips.all.count)
+        try await again.saveBoards(for: db)
+        let board = await again.loadBoard { $0.first { $0.stopId == "ROCK" } }
+        let trains = await ArrivalGTFSCore(db: try XCTUnwrap(board)).arrivals(for: try XCTUnwrap(db.stations.byStopID("ROCK")), at: clock.now)
+        XCTAssertFalse(trains.isEmpty)
+        let nothing = try await again.update(force: true)
+        XCTAssertNil(nothing)
+
+        clock.now = date("20270111 12:00")
+        let started = await makeStore(clock).load()
+        XCTAssertEqual(started.trips.all.map(\.serviceId), ["january"])
+    }
+
+    /// Such as an install from before this was handled.
+    func testRepairsAScheduleThatWasUsedTooEarly() async throws {
+        publish("january", from: "20270111", to: "20270806")
+        let clock = Clock("20270111")
+        _ = try await makeStore(clock).update()
+        clock.now = date("20261223 12:00")
+        let store = makeStore(clock)
+        let db = await store.load()
+        XCTAssertGreaterThan(db.trips.all.count, 100)
+        let status = await store.status()
+        XCTAssertEqual(status?.next?.firstDay, date("20270111 12:00"))
+        clock.now = date("20270111 12:00")
+        let started = await makeStore(clock).load()
+        XCTAssertEqual(started.trips.all.map(\.serviceId), ["january"])
+    }
+
     func testReplacesDamagedSchedule() async throws {
         let clock = Clock("20260101")
         publish("winter", from: "20260101", to: "20260601")

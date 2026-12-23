@@ -39,7 +39,8 @@ public struct GTFSFeedStatus: Equatable, Sendable {
 ///
 /// BART's download link redirects to the current archive, so a small HEAD request shows whether there
 /// is anything new. If BART publishes a schedule before it takes effect, it is kept as `next` and
-/// replaces `current` on the day it starts.
+/// replaces `current` on the day it starts. Until then a new install goes on using the copy bundled with
+/// the package, because BART no longer has the schedule from before.
 public actor GTFSFeedStore {
     public static let bartFeedURL = URL(string: "https://www.bart.gov/dev/schedules/google_transit.zip")!
 
@@ -90,8 +91,7 @@ public actor GTFSFeedStore {
         _ = activateNextIfDue()
         if let installed = installedDB() { return installed }
         let db = GTFSDB(from: GTFS())
-        bundled = Self.days(calendar: db.calendar.all, changes: db.calendarDates ?? [])
-            .map { FeedInfo(version: "", firstDay: $0.first, lastDay: $0.last) }
+        bundled = Self.bundledInfo(calendar: db.calendar.all, changes: db.calendarDates ?? [])
         return db
     }
 
@@ -232,6 +232,10 @@ public actor GTFSFeedStore {
             try move(unpacked, to: .next)
             return false
         }
+        if feed.firstDay > today, installBundled() {
+            try move(unpacked, to: .next)
+            return false
+        }
         try move(unpacked, to: .current)
         try? files.removeItem(at: url(.next))
         return true
@@ -259,10 +263,53 @@ public actor GTFSFeedStore {
 
     // MARK: Files
 
+    /// Puts the bundled copy in the place of a downloaded one, for when all there is to download hasn't started yet.
+    /// - Returns: false if the bundled copy has no service today either.
+    private func installBundled() -> Bool {
+        if bundled == nil {
+            let gtfs = GTFS()
+            bundled = Self.bundledInfo(calendar: gtfs.calendar ?? [], changes: gtfs.calendarDates ?? [])
+        }
+        let today = ServiceDay(containing: now()).gtfsDate
+        guard let bundled, bundled.firstDay <= today, bundled.lastDay >= today else { return false }
+        let files = FileManager.default
+        let copy = directory.appendingPathComponent("bundled", isDirectory: true)
+        try? files.removeItem(at: copy)
+        defer { try? files.removeItem(at: copy) }
+        do {
+            try files.createDirectory(at: copy, withIntermediateDirectories: true)
+            for name in Self.requiredFiles + Self.optionalFiles {
+                if let file = GTFS.bundle.url(forResource: name, withExtension: nil) {
+                    try files.copyItem(at: file, to: copy.appendingPathComponent(name))
+                }
+            }
+            try JSONEncoder().encode(bundled).write(to: copy.appendingPathComponent(Self.infoFile))
+            try move(copy, to: .current)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    private static func bundledInfo(calendar: [GTFSCalendar], changes: [CalendarDate]) -> FeedInfo? {
+        days(calendar: calendar, changes: changes).map { FeedInfo(version: "", firstDay: $0.first, lastDay: $0.last) }
+    }
+
     /// Switches to the next schedule once it has started, or if the current one has run out.
     private func activateNextIfDue() -> Bool {
-        guard let next = info(.next) else { return false }
         let today = ServiceDay(containing: now()).gtfsDate
+        // Older versions of the app used a schedule that hadn't started right away, which left them without trains
+        if let current = info(.current), current.firstDay > today {
+            let early = directory.appendingPathComponent("early", isDirectory: true)
+            try? FileManager.default.removeItem(at: early)
+            guard (try? FileManager.default.copyItem(at: url(.current), to: early)) != nil else { return false }
+            defer { try? FileManager.default.removeItem(at: early) }
+            guard installBundled() else { return false }
+            if info(.next) == nil { try? move(early, to: .next) }
+            return true
+        }
+        guard let next = info(.next) else { return false }
+        if info(.current) == nil, next.firstDay > today, installBundled() { return true }
         if let current = info(.current), next.firstDay > today, current.lastDay >= today {
             return false
         }
