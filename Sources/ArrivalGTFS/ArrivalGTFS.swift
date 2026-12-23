@@ -174,8 +174,9 @@ public class ArrivalGTFSCore {
     }
     /// The next trips leaving at or after a time, in time order.
     /// - Parameter realtime: delays to plan around, if there are any.
-    public func findPaths(from: Stop, to: Stop, at: Date = Date(), count: Int = 5, realtime: RealtimeUpdates? = nil) async -> [[Connection]] {
-        TripPlanner(db: self.db, realtime: realtime).trips(from: from.stopId, to: to.stopId, at: at, backwards: false, count: count)
+    /// - Parameter extraTimeToChange: more time to get to another platform, except across the same island.
+    public func findPaths(from: Stop, to: Stop, at: Date = Date(), count: Int = 5, realtime: RealtimeUpdates? = nil, extraTimeToChange: TimeInterval = 0) async -> [[Connection]] {
+        TripPlanner(db: self.db, realtime: realtime, extraTimeToChange: extraTimeToChange).trips(from: from.stopId, to: to.stopId, at: at, backwards: false, count: count)
     }
     
     /// The best way to a station for someone on a train, or about to get on it: staying on if it goes there, and
@@ -184,11 +185,11 @@ public class ArrivalGTFSCore {
     /// - Parameter station: where they get on.
     /// - Parameter next: the first station where they can still get off. Nil for the one after `station`.
     /// - Returns: every hop from `station` on. Nil if there is no way from this train.
-    public func findPath(aboard tripId: String, on day: Date, from station: String, next: String? = nil, to destination: String, realtime: RealtimeUpdates? = nil) async -> [Connection]? {
+    public func findPath(aboard tripId: String, on day: Date, from station: String, next: String? = nil, to destination: String, realtime: RealtimeUpdates? = nil, extraTimeToChange: TimeInterval = 0) async -> [Connection]? {
         let day = ServiceDay(containing: day)
         let live = realtime.flatMap { ServiceDay(containing: $0.day).gtfsDate == day.gtfsDate ? $0 : nil }
         guard let trip = self.db.trips.byTripID(tripId) else { return nil }
-        let planner = TripPlanner(db: self.db, realtime: realtime)
+        let planner = TripPlanner(db: self.db, realtime: realtime, extraTimeToChange: extraTimeToChange)
         let visits = planner.visits(self.db.stopTimes.byTripID(tripId) ?? [], on: day, live: live)
         guard let start = visits.firstIndex(where: { $0.stop.stopId == station }), start + 1 < visits.count else { return nil }
         func ride(to end: Int) -> [Connection] {
@@ -214,8 +215,8 @@ public class ArrivalGTFSCore {
     }
     
     /// The last trips that arrive by a time, in time order.
-    public func findPaths(from: Stop, to: Stop, arriveBy: Date, count: Int = 5, realtime: RealtimeUpdates? = nil) async -> [[Connection]] {
-        TripPlanner(db: self.db, realtime: realtime).trips(from: from.stopId, to: to.stopId, at: arriveBy, backwards: true, count: count)
+    public func findPaths(from: Stop, to: Stop, arriveBy: Date, count: Int = 5, realtime: RealtimeUpdates? = nil, extraTimeToChange: TimeInterval = 0) async -> [[Connection]] {
+        TripPlanner(db: self.db, realtime: realtime, extraTimeToChange: extraTimeToChange).trips(from: from.stopId, to: to.stopId, at: arriveBy, backwards: true, count: count)
     }
 }
 

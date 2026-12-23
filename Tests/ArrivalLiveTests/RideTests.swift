@@ -32,10 +32,10 @@ final class RideTests: XCTestCase {
         var glide = TrainGlide()
         let length = {(_: SystemNow.Position) in 4000.0 }
         let first = position("A", "B", 0, 200)
-        XCTAssertEqual(glide.show(first, at: 100, length: length).share, 0.5, accuracy: 0.001)
+        var last = glide.show(first, at: 100, length: length).share
+        XCTAssertEqual(last, 0.5, accuracy: 0.001)
         // It turns out to come later: it slows down instead of going back
         let later = position("A", "B", 0, 260)
-        var last = 0.5
         for time in 101...160 {
             let share = glide.show(later, at: Double(time), length: length).share
             XCTAssertGreaterThanOrEqual(share, last)
@@ -71,7 +71,7 @@ final class RideTests: XCTestCase {
     private func ride(speedUp: Double = 1, side: Double = 0) throws -> (rides: [RideStretch], left: [Int]) {
         let map = try JSONDecoder().decode(Map.self, from: Data(BARTTracks.json.utf8))
         let stations = ["MCAR", "ROCK", "ORIN"]
-        let leg = LiveTripPlan.Leg(trip: "7", day: "20261223", destination: "Antioch", color: nil, stops: stations.map({ .init(station: $0, name: $0, arrives: 0, departs: 0) }))
+        let leg = LiveTripPlan.Leg(trip: "7", day: "20261223", destination: "Antioch", color: nil, stops: stations.map({ .init(station: $0, name: $0, sequence: 0, arrives: 0, departs: 0) }))
         var follower = RideFollower(leg: leg), rides: [RideStretch] = [], left: [Int] = [], time = 1000
         for (a, b) in zip(stations, stations.dropFirst()) {
             let found = try XCTUnwrap(map.tracks.first(where: { Set([$0.from, $0.to]) == [a, b] }))

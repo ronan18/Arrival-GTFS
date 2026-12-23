@@ -40,9 +40,9 @@ public struct RideStretch: Codable, Equatable, Sendable {
         guard let first = places.first, first.along < 200, let moving = places.firstIndex(where: { $0.along > first.along + 30 }), moving > 0 else { return nil }
         let a = places[moving - 1], b = places[moving]
         guard b.time - a.time <= 15 else { return nil }
-        // Between the two, by how it speeds up
+        // By how it speeds up
         let far = Double(b.along - first.along)
-        return max(b.time - Int((2 * far / TrainMotion.push).squareRoot().rounded()), a.time)
+        return b.time - Int((2 * far / TrainMotion.push).squareRoot().rounded())
     }
 }
 
@@ -59,7 +59,7 @@ public struct RideFollower: Sendable {
     }
     /// - Returns: the stretch that this finishes.
     public mutating func add(_ spot: LiveSpot) -> RideStretch? {
-        guard spot.accuracy > 0, spot.accuracy <= 65, spot.time > places.last?.time ?? 0 else { return nil }
+        guard (0...65).contains(spot.accuracy), spot.time > places.last?.time ?? 0 else { return nil }
         // The next stations too, because there may be no signal for a while
         var best: (index: Int, along: Double, off: Double)?
         for index in current..<min(current + 4, stretches.count) {
@@ -70,8 +70,11 @@ public struct RideFollower: Sendable {
         guard let best, best.off <= 60 + spot.accuracy else { return nil }
         var finished: RideStretch?
         if best.index != current {
+            // It stood at the station between the two, which says when it left
+            let stop = best.index == current + 1 ? places.last.flatMap { last in stretches[current].flatMap { last.along > $0.length - 100 ? last : nil } } : nil
             finished = finish()
             current = best.index
+            if let stop { places = [(stop.time, 0)] }
         }
         // Wherever it goes back is the phone being wrong
         if let last = places.last, best.along < last.along - 100 { return finished }

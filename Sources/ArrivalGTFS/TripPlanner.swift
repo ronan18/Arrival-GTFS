@@ -135,11 +135,14 @@ struct TripPlanner {
 
     let db: GTFSDB
     let realtime: RealtimeUpdates?
+    /// Added to how long it takes to get to a platform that isn't on the same island, for someone who needs longer.
+    let extraTimeToChange: TimeInterval
     private let changes: [Change: TimeInterval]
 
-    init(db: GTFSDB, realtime: RealtimeUpdates? = nil) {
+    init(db: GTFSDB, realtime: RealtimeUpdates? = nil, extraTimeToChange: TimeInterval = 0) {
         self.db = db
         self.realtime = realtime
+        self.extraTimeToChange = max(0, extraTimeToChange)
         self.changes = Dictionary(db.transfers.all.map { transfer in
             (Change(fromPlatform: transfer.fromPlatformId, toPlatform: transfer.toPlatformId,
                     fromRoute: transfer.fromRouteID, toRoute: transfer.toRouteID),
@@ -301,7 +304,7 @@ struct TripPlanner {
         // doesn't break that
         let time = published + (isLive ? 30 : 60)
         // It also lists 0 between platforms that are on different levels or islands
-        return Self.isSameIsland(fromPlatform, toPlatform) ? time : max(time, Self.timeBetweenIslands)
+        return Self.isSameIsland(fromPlatform, toPlatform) ? time : max(time, Self.timeBetweenIslands) + extraTimeToChange
     }
 
     private static func isSameIsland(_ a: String, _ b: String) -> Bool {

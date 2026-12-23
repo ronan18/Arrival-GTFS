@@ -150,20 +150,40 @@ final class TripPlannerTests: XCTestCase {
         XCTAssertGreaterThan(across, 10)
     }
 
+    func testExtraTimeToChange() async throws {
+        let core = ArrivalGTFSCore(db: db)
+        let from = try XCTUnwrap(db.stations.byStopID("FTVL")), airport = try XCTUnwrap(db.stations.byStopID("OAKL")), rockridge = try XCTUnwrap(db.stations.byStopID("ROCK"))
+        let at = time("10:00:00"), end = time("16:00:00"), extra = 5 * 60.0
+        // The airport train takes four minutes to get to, and a minute of margin
+        let there = await core.findPaths(from: from, to: airport, at: at, count: 10, extraTimeToChange: extra)
+        let back = await core.findPaths(from: from, to: airport, arriveBy: end, count: 10, extraTimeToChange: extra)
+        let changes = platformChanges(there + back).filter { $0.to == "H10" }
+        XCTAssertGreaterThan(changes.count, 10)
+        XCTAssertTrue(changes.allSatisfy { $0.time >= 300 + extra }, "\(changes)")
+        let usual = await core.findPaths(from: from, to: airport, at: at, count: 10)
+        XCTAssertTrue(platformChanges(usual).contains { $0.to == "H10" && $0.time < 300 + extra })
+        let train = try XCTUnwrap(there.first?.first)
+        let foundAboard = await core.findPath(aboard: train.tripId, on: Self.day.noon, from: "FTVL", to: "OAKL", extraTimeToChange: extra)
+        XCTAssertTrue(platformChanges([try XCTUnwrap(foundAboard)]).allSatisfy { $0.time >= 300 + extra })
+        // Walking across the same island stays as quick
+        let across = await core.findPaths(from: from, to: rockridge, at: at, count: 10, extraTimeToChange: extra)
+        XCTAssertTrue(platformChanges(across).contains { $0.time == 60 })
+    }
+
     func testPlatformChangeBreaksTimedTransfer() throws {
-        // A minute is enough to walk across at MacArthur, but not once the next train moves to the other island
+        // A minute is enough to walk across at 19th St, but not once the next train moves to the other level
         let at = time("10:00:00")
-        let trip = try XCTUnwrap(plan("ROCK", "FTVL", at, count: 10).first { platformChanges([$0]).contains { $0.time < 120 } })
+        let trip = try XCTUnwrap(plan("FTVL", "ROCK", at, count: 10).first { platformChanges([$0]).contains { $0.time < 120 } })
         let next = rides(trip)[1][0]
-        let live = RealtimeUpdates(day: at, platforms: [next.startStopTimeId: "K30-1"])
-        XCTAssertFalse(plan("ROCK", "FTVL", at, count: 10, live: live).contains { $0.map(\.startStopTimeId) == trip.map(\.startStopTimeId) })
+        let live = RealtimeUpdates(day: at, platforms: [next.startStopTimeId: "K20-2"])
+        XCTAssertFalse(plan("FTVL", "ROCK", at, count: 10, live: live).contains { $0.map(\.startStopTimeId) == trip.map(\.startStopTimeId) })
     }
 
     func testChangesFromATrainLikeAnyOther() async throws {
         let core = ArrivalGTFSCore(db: db)
         // The timed transfer that the trip was planned with
-        let trip = try XCTUnwrap(plan("ROCK", "FTVL", time("10:00:00"), count: 10).first { platformChanges([$0]).contains { $0.time < 120 } })
-        let aboard = await core.findPath(aboard: trip[0].tripId, on: Self.day.noon, from: "ROCK", to: "FTVL")
+        let trip = try XCTUnwrap(plan("FTVL", "ROCK", time("10:00:00"), count: 10).first { platformChanges([$0]).contains { $0.time < 120 } })
+        let aboard = await core.findPath(aboard: trip[0].tripId, on: Self.day.noon, from: "FTVL", to: "ROCK")
         XCTAssertEqual(aboard?.last?.endTime, trip.last?.endTime)
         // The airport train is a longer walk
         var checked = 0
