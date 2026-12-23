@@ -7,92 +7,6 @@
 
 import Foundation
 
-class StreamReader {
-    let encoding: String.Encoding
-    let chunkSize: Int
-    var fileHandle: FileHandle!
-    let delimData: Data
-    var buffer: Data
-    var atEof: Bool
-
-    init?(path: URL, delimiter: String = "\n", encoding: String.Encoding = .utf8,
-          chunkSize: Int = 4096) {
-        do {
-            let fileHandle = try FileHandle(forReadingFrom: path)
-            self.fileHandle = fileHandle
-
-        } catch {
-            return nil
-        }
-
-        guard let delimData = delimiter.data(using: encoding) else {
-            return nil
-        }
-
-        self.encoding = encoding
-        self.chunkSize = chunkSize
-        self.delimData = delimData
-        buffer = Data(capacity: chunkSize)
-        atEof = false
-    }
-
-    deinit {
-        self.close()
-    }
-
-    /// Return next line, or nil on EOF.
-    func nextLine() -> String? {
-        precondition(fileHandle != nil, "Attempt to read from closed file")
-
-        // Read data chunks from file until a line delimiter is found:
-        while !atEof {
-            if let range = buffer.range(of: delimData) {
-                // Convert complete line (excluding the delimiter) to a string:
-                let line = String(data: buffer.subdata(in: 0 ..< range.lowerBound), encoding: encoding)
-                // Remove line (and the delimiter) from the buffer:
-                buffer.removeSubrange(0 ..< range.upperBound)
-                return line
-            }
-            let tmpData = fileHandle.readData(ofLength: chunkSize)
-            if tmpData.count > 0 {
-                buffer.append(tmpData)
-
-            } else {
-                // EOF or read error.
-                atEof = true
-                if buffer.count > 0 {
-                    // Buffer contains last line in file (not terminated by delimiter).
-                    let line = String(data: buffer as Data, encoding: encoding)
-                    buffer.count = 0
-                    return line
-                }
-            }
-        }
-        return nil
-    }
-
-    /// Start reading from the beginning of file.
-    func rewind() {
-        fileHandle.seek(toFileOffset: 0)
-        buffer.count = 0
-        atEof = false
-    }
-
-    /// Close the underlying file. No reading must be done after calling this method.
-    func close() {
-        fileHandle?.closeFile()
-        fileHandle = nil
-    }
-}
-
-extension StreamReader: Sequence {
-    func makeIterator() -> AnyIterator<String> {
-        AnyIterator {
-            self.nextLine()
-        }
-    }
-}
-
 public struct CSVLine {
     public let keys: [String]
     public let values: [String]
@@ -102,12 +16,8 @@ public struct CSVLine {
     }
 
     public subscript(key: String) -> String? {
-        guard let index = keys.firstIndex(of: key) else {
+        guard let index = keys.firstIndex(of: key), values.count > index else {
             return nil
-        }
-            //print(index, values, key)
-        guard values.count > index else {
-        return nil
         }
         return values[index]
     }
@@ -116,55 +26,93 @@ public struct CSVLine {
 public enum CSVError: Error {
     case unableToCreateReader
     case emptyFile
+    case missingColumns([String])
 }
 
-class CSVReader {
-    let reader: StreamReader
+/// Parses a whole CSV file, including quoted fields that contain commas, quotes or newlines.
+struct CSVTable {
     let header: [String]
+    let rows: [CSVLine]
 
     init(path: URL) throws {
-        guard let reader = StreamReader(path: path) else {
+        guard let data = try? Data(contentsOf: path) else {
             throw CSVError.unableToCreateReader
         }
+        try self.init(data: data)
+    }
 
-        self.reader = reader
-
-        guard let line = self.reader.nextLine() else {
+    init(data: Data) throws {
+        var records = CSVTable.records(in: [UInt8](data))
+        guard !records.isEmpty else {
             throw CSVError.emptyFile
         }
-
-        header = line.splitAndClean()
+        let header = records.removeFirst()
+        self.header = header
+        self.rows = records.map { CSVLine(keys: header, values: $0) }
     }
 
-    deinit {
-        self.reader.close()
-    }
-}
+    private static func records(in bytes: [UInt8]) -> [[String]] {
+        let quote = UInt8(ascii: "\""), comma = UInt8(ascii: ",")
+        let newline = UInt8(ascii: "\n"), carriageReturn = UInt8(ascii: "\r")
+        let space = UInt8(ascii: " "), tab = UInt8(ascii: "\t")
 
-extension CSVReader: IteratorProtocol {
-    typealias Element = CSVLine
+        return bytes.withUnsafeBufferPointer { bytes in
+            var records: [[String]] = []
+            var record: [String] = []
+            // Skip a UTF-8 byte order mark
+            var i = bytes.starts(with: [0xEF, 0xBB, 0xBF]) ? 3 : 0
 
-    func next() -> CSVLine? {
-        guard let line = reader.nextLine() else {
-            return nil
-        }
+            func endRecord() {
+                // Blank lines are not records
+                if record.count > 1 || record.first?.isEmpty == false {
+                    records.append(record)
+                }
+                let columns = record.count
+                record = []
+                record.reserveCapacity(columns)
+            }
 
-        return CSVLine(
-            keys: header,
-            values: line.splitAndClean()
-        )
-    }
-}
+            while i < bytes.count {
+                while i < bytes.count, bytes[i] == space || bytes[i] == tab { i += 1 }
 
-extension CSVReader: Sequence {}
+                if i < bytes.count, bytes[i] == quote {
+                    i += 1
+                    var field: [UInt8] = []
+                    while i < bytes.count {
+                        if bytes[i] == quote {
+                            if i + 1 < bytes.count, bytes[i + 1] == quote {
+                                i += 1 // an escaped quote
+                            } else {
+                                i += 1
+                                break
+                            }
+                        }
+                        field.append(bytes[i])
+                        i += 1
+                    }
+                    record.append(String(decoding: field, as: UTF8.self)
+                        .trimmingCharacters(in: .whitespacesAndNewlines))
+                    while i < bytes.count, bytes[i] != comma, bytes[i] != newline { i += 1 }
+                } else {
+                    let start = i
+                    while i < bytes.count, bytes[i] != comma, bytes[i] != newline { i += 1 }
+                    var end = i
+                    while end > start, bytes[end - 1] == space || bytes[end - 1] == tab
+                            || bytes[end - 1] == carriageReturn { end -= 1 }
+                    record.append(String(decoding: bytes[start..<end], as: UTF8.self))
+                }
 
-extension String {
-    func splitAndClean() -> [String] {
-        split(separator: ",", omittingEmptySubsequences: false).map {
-            String($0)
-                .replacingOccurrences(of: "\"", with: "")
-                .replacingOccurrences(of: "/r", with: "")
-                .trimmingCharacters(in: .whitespacesAndNewlines)
+                if i >= bytes.count {
+                    break
+                } else if bytes[i] == newline {
+                    endRecord()
+                } else if i + 1 == bytes.count {
+                    record.append("") // the file ends straight after a comma
+                }
+                i += 1
+            }
+            endRecord()
+            return records
         }
     }
 }

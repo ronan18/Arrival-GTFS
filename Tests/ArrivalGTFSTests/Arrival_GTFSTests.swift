@@ -53,7 +53,8 @@ class Arrival_GTFSTests: XCTestCase {
                 dateFormatter.dateStyle = .medium
                 dateFormatter.timeStyle = .medium
                 res.forEach({arrival in
-                    let condition = Date(bartTime: arrival.arrivalTime) <= date
+                    // A train already at the platform can still be caught until it leaves
+                    let condition = Date(bartTime: arrival.departureTime, on: arrival.serviceDay ?? date) < date
                     if (condition) {
                         print(arrival.arrivalTime, dateFormatter.string(from: Date(bartTime: arrival.arrivalTime)), "vs",  dateFormatter.string(from:date))
                         //  print(arrival.stopSequence, arrival.tripId, self.agtfs.db.stopTimes.byTripID[arrival.tripId]!)

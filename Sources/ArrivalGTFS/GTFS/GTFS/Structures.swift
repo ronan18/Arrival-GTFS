@@ -41,7 +41,13 @@ extension Float {
 }
 
 protocol FromCSVLine {
+    /// Columns that must have a value before `init(line:)` is called.
+    static var requiredColumns: [String] { get }
     init(line: CSVLine)
+}
+
+extension FromCSVLine {
+    static var requiredColumns: [String] { [] }
 }
 
 public struct Agency: Codable, FromCSVLine, Equatable, Hashable {
@@ -67,6 +73,8 @@ public struct Agency: Codable, FromCSVLine, Equatable, Hashable {
 }
 
 public struct Stop: Identifiable, Codable, FromCSVLine, Equatable, Hashable {
+    static let requiredColumns = ["stop_id"]
+
     public let id: String
     public let stopId: String
     public let stopCode: String?
@@ -146,6 +154,8 @@ public enum WheelchairAccessible: Int, Codable, Equatable, Hashable {
 }
 
 public struct Route: Identifiable, Codable, FromCSVLine, Equatable, Hashable {
+    static let requiredColumns = ["route_id", "route_type"]
+
     public let id: String
     public let routeId: String
     public let agencyId: String?
@@ -199,6 +209,8 @@ public enum RouteType: Int, Codable, Equatable, Hashable {
 }
 
 public struct Trip: Identifiable, Codable, Equatable, Hashable, FromCSVLine {
+    static let requiredColumns = ["route_id", "service_id", "trip_id"]
+
     public let id: String
     public let routeId: String
     public let serviceId: String
@@ -266,18 +278,30 @@ public enum BikesAllowed: Int, Codable, Equatable, Hashable {
     }
 }
 public enum TrainType: String, Codable, Hashable, Equatable {
-    case threeDoor = "2-door"
-    case twoDoor = "3-door"
+    case threeDoor = "3-door"
+    case twoDoor = "2-door"
     case unknown = "unknown"
 }
 public struct StopTime: Identifiable, Codable, FromCSVLine, Equatable, Hashable {
+    static let requiredColumns = ["trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence"]
+
     
     public let tripId: String
     public let arrivalTime: String
     public let departureTime: String
     public var arrivalDelay: TimeInterval? = nil
     public var departureDelay: TimeInterval? = nil
-    public let stopId: String
+    /// Any time on the day of service this is for, when it comes from a search. The schedule itself repeats every day.
+    public internal(set) var serviceDay: Date? {
+        get { serviceDayTime.map(Date.init(timeIntervalSinceReferenceDate:)) }
+        set { serviceDayTime = newValue?.timeIntervalSinceReferenceDate }
+    }
+    // Not a Date, because that makes copying these much slower and a schedule has tens of thousands
+    private var serviceDayTime: TimeInterval? = nil
+    /// The station. BART's feed lists platforms here, which `GTFSDB` replaces with their stations.
+    public internal(set) var stopId: String
+    /// Where at the station, as BART's feed lists it.
+    public let platformId: String
     public let stopSequence: Int
     public let stopHeadsign: String
     public let pickupType: PickupType?
@@ -285,21 +309,27 @@ public struct StopTime: Identifiable, Codable, FromCSVLine, Equatable, Hashable 
     public let shapeDistTraveled: Float?
     public let timepoint: Timepoint?
     
-    public var id: String
+    public var id: String {
+        tripId + stopId + String(stopSequence)
+    }
 
     public init(line: CSVLine) {
         tripId = line["trip_id"]!
-        arrivalTime = line["arrival_time"]!
-        departureTime = line["departure_time"]!
+        arrivalTime = StopTime.padded(line["arrival_time"]!)
+        departureTime = StopTime.padded(line["departure_time"]!)
         stopId = line["stop_id"]!
-        stopSequence = Int(line["stop_sequence"]!)!
-        stopHeadsign = line["stop_headsign"]!
+        platformId = stopId
+        stopSequence = Int.from(line["stop_sequence"]) ?? 0
+        stopHeadsign = line["stop_headsign"] ?? ""
         pickupType = PickupType.from(line["pickup_type"])
         dropOffType = DropOffType.from(line["drop_off_type"])
         shapeDistTraveled = Float.from(line["shape_dist_traveled"])
         timepoint = Timepoint.from(line["timepoint"])
-        id = self.tripId + stopId + String(stopSequence)
-        
+    }
+
+    /// GTFS allows "5:48:00", but times are compared as text so they need two digit hours.
+    private static func padded(_ time: String) -> String {
+        time.count == 7 ? "0" + time : time
     }
 }
 
@@ -364,6 +394,8 @@ public enum Timepoint: Int, Codable, Equatable, Hashable {
 }
 
 public struct GTFSCalendar: Codable, FromCSVLine, Equatable, Hashable {
+    static let requiredColumns = ["service_id", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "start_date", "end_date"]
+
     public let serviceId: String
     public let monday: ServiceAvailable
     public let tuesday: ServiceAvailable
@@ -386,11 +418,11 @@ public struct GTFSCalendar: Codable, FromCSVLine, Equatable, Hashable {
         sunday = ServiceAvailable.from(line["sunday"]!)
        
         let dateFormatter = DateFormatter()
-        dateFormatter.timeZone = .init(identifier: "PST")
+        dateFormatter.timeZone = .bart
         dateFormatter.dateFormat = "yyyyMMdd"
         
-        startDate = dateFormatter.date(from: line["start_date"]!)!
-        endDate = dateFormatter.date(from: line["end_date"]!)!
+        startDate = dateFormatter.date(from: line["start_date"]!) ?? .distantPast
+        endDate = dateFormatter.date(from: line["end_date"]!) ?? .distantPast
         
     }
 }
@@ -410,6 +442,8 @@ public enum ServiceAvailable: Int, Codable, Equatable, Hashable {
 }
 
 public struct CalendarDate: Codable, FromCSVLine, Equatable, Hashable {
+    static let requiredColumns = ["service_id", "date", "exception_type"]
+
     public let serviceId: String
     public let date: String
     public let exceptionType: ExceptionType
@@ -436,6 +470,8 @@ public enum ExceptionType: Int, Codable, Equatable, Hashable {
 }
 
 public struct FareAttribute: Codable, FromCSVLine, Equatable, Hashable {
+    static let requiredColumns = ["fare_id", "price", "currency_type", "payment_method"]
+
     public let fareId: String
     public let price: Float
     public let currencyType: String
@@ -446,10 +482,10 @@ public struct FareAttribute: Codable, FromCSVLine, Equatable, Hashable {
 
     public init(line: CSVLine) {
         fareId = line["fare_id"]!
-        price = Float.from(line["price"]!)!
+        price = Float.from(line["price"]) ?? 0
         currencyType = line["currency_type"]!
         paymentMethod = PaymentMethod.from(line["payment_method"]!)
-        transfers = TransfersAllowed.from(line["transfers"]!)
+        transfers = TransfersAllowed.from(line["transfers"] ?? "")
         agencyId = line["agency_id"]
         transferDuration = Int.from(line["transfer_duration"])
     }
@@ -486,6 +522,8 @@ public enum TransfersAllowed: Int, Codable, Equatable, Hashable {
 }
 
 public struct FareRule: Codable, FromCSVLine, Equatable, Hashable {
+    static let requiredColumns = ["fare_id"]
+
     public let fareId: String
     public let routeId: String?
     public let originId: String?
@@ -518,6 +556,8 @@ public struct Shape: Codable, FromCSVLine, Equatable, Hashable {
 }
 
 public struct Frequency: Codable, FromCSVLine, Equatable, Hashable {
+    static let requiredColumns = ["trip_id", "start_time", "end_time", "headway_secs"]
+
     public let tripId: String
     public let startTime: String
     public let endTime: String
@@ -528,7 +568,7 @@ public struct Frequency: Codable, FromCSVLine, Equatable, Hashable {
         tripId = line["trip_id"]!
         startTime = line["start_time"]!
         endTime = line["end_time"]!
-        headwaySecs = Int.from(line["headway_secs"])!
+        headwaySecs = Int.from(line["headway_secs"]) ?? 0
         exactTimes = ExactTimes.from(line["exact_times"])
     }
 }
@@ -553,8 +593,13 @@ public enum ExactTimes: Int, Codable, Equatable, Hashable {
 }
 
 public struct Transfer: Codable, FromCSVLine, Equatable, Hashable {
-    public let fromStopId: String
-    public let topStopId: String
+    static let requiredColumns = ["from_stop_id", "to_stop_id"]
+
+    /// Both ends are stations once they are in a `GTFSDB`, like `StopTime.stopId`.
+    public internal(set) var fromStopId: String
+    public internal(set) var topStopId: String
+    public let fromPlatformId: String
+    public let toPlatformId: String
     public let transferType: TransferType
     public let minTransferTime: Int?
     public let fromRouteID: String
@@ -563,7 +608,9 @@ public struct Transfer: Codable, FromCSVLine, Equatable, Hashable {
         fromStopId = line["from_stop_id"]!
         fromRouteID = line["from_route_id"] ?? ""
         toRouteID = line["to_route_id"] ?? ""
-        topStopId = line["top_stop_id"] ?? "nan"
+        topStopId = line["to_stop_id"]!
+        fromPlatformId = fromStopId
+        toPlatformId = topStopId
         transferType = TransferType.from(line["transfer_type"] ?? "BART - default")
         minTransferTime = Int.from(line["min_transfer_time"])
     }
@@ -648,18 +695,22 @@ public enum PathwayMode: Int, Codable, Equatable, Hashable {
 }
 
 public struct Level: Codable, FromCSVLine, Equatable, Hashable {
+    static let requiredColumns = ["level_id", "level_index"]
+
     public let levelId: String
     public let levelIndex: Float
     public let levelName: String?
 
     public init(line: CSVLine) {
         levelId = line["level_id"]!
-        levelIndex = Float.from(line["level_index"])!
+        levelIndex = Float.from(line["level_index"]) ?? 0
         levelName = line["level_name"]
     }
 }
 
 public struct FeedInfo: Codable, FromCSVLine, Equatable, Hashable {
+    static let requiredColumns = ["feed_publisher_name", "feed_publisher_url", "feed_lang"]
+
     public let feedPublisherName: String
     public let feedPublisherUrl: String
     public let feedLang: String
@@ -711,6 +762,8 @@ public enum TableName: String, Codable, Equatable, Hashable {
 }
 
 public struct Attribution: Codable, FromCSVLine, Equatable, Hashable {
+    static let requiredColumns = ["organization_name"]
+
     public let attributionId: String?
     public let agencyId: String?
     public let routeId: String?
@@ -765,11 +818,23 @@ public struct Connection: Codable {
     public let endStopTimeId: String
     public let tripId: String
     public var routeId: String
+    /// Noon on the day of service the train runs, which is the day before for trains after midnight.
+    public let serviceDay: Date
+    /// How late the train was expected to be when this was planned.
+    public let startDelay: TimeInterval
+    public let endDelay: TimeInterval
+    /// When the train is expected, including any delay.
+    public var expectedStartTime: Date { startTime + startDelay }
+    public var expectedEndTime: Date { endTime + endDelay }
  
     //let routeID: String
-    public init(start: StopTime, end: StopTime, tripId: String, routeId: String) {
-        self.startTime = Date(bartTime: start.departureTime)
-        self.endTime = Date(bartTime: end.arrivalTime)
+    init(start: StopTime, end: StopTime, tripId: String, routeId: String, day: ServiceDay, startDelay: TimeInterval = 0,
+         endDelay: TimeInterval = 0) {
+        self.startDelay = startDelay
+        self.endDelay = endDelay
+        self.startTime = day.date(at: start.departureTime) ?? day.noon
+        self.endTime = day.date(at: end.arrivalTime) ?? day.noon
+        self.serviceDay = day.noon
         self.startStation = start.stopId
         self.endStation = end.stopId
         self.tripId = tripId

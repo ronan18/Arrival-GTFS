@@ -32,18 +32,22 @@ public struct GTFSDB: Codable, Hashable {
     public let feedInformation: [FeedInfo]?
     
     public init(from gtfs: GTFS) {
+        self.init(from: gtfs, stationRoutes: nil)
+    }
+    
+    /// - Parameter stationRoutes: the ids of the routes at each station, for when the trips aren't all there to tell.
+    init(from gtfs: GTFS, stationRoutes: [String: [String]]?) {
        
         print("init DB")
         self.agencies = gtfs.agencies
         self.stops = gtfs.stops
         
         
-        self.calendar = GTFSCalendarDB(from: gtfs.calendar!)
+        self.calendar = GTFSCalendarDB(from: gtfs.calendar ?? [])
         self.calendarDates = gtfs.calendarDates
         self.fareAttributes = gtfs.fareAttributes
         self.fareRules = gtfs.fareRules
         self.frequencies = gtfs.frequencies
-        self.transfers = TransfersDB(from: gtfs.transfers!)
         self.feedInformation = gtfs.feedInformation
         
         print("1:1 DB built")
@@ -51,10 +55,23 @@ public struct GTFSDB: Codable, Hashable {
         let stations: StationsDB = .init(from: gtfs.stops)
         self.stations = stations
         
-        self.stopTimes = .init(from: gtfs.stopTimes)
-        let trips = TripsDB.init(from: gtfs.trips, stopTimes: gtfs.stopTimes)
+        // Work in stations throughout, since that is what people choose and search for
+        self.transfers = TransfersDB(from: (gtfs.transfers ?? []).map { transfer in
+            var transfer = transfer
+            transfer.fromStopId = stations.stationID(forStop: transfer.fromStopId)
+            transfer.topStopId = stations.stationID(forStop: transfer.topStopId)
+            return transfer
+        })
+        let stopTimes = gtfs.stopTimes.map { stopTime in
+            var stopTime = stopTime
+            stopTime.stopId = stations.stationID(forStop: stopTime.stopId)
+            return stopTime
+        }
+        
+        self.stopTimes = .init(from: stopTimes)
+        let trips = TripsDB.init(from: gtfs.trips, stopTimes: stopTimes)
         self.trips = trips
-        self.routes = .init(from: gtfs.routes, trips: trips, stations: stations)
+        self.routes = .init(from: gtfs.routes, trips: trips, stations: stations, stationRoutes: stationRoutes)
         //self.initialStopTimes = self.stopTimes
         //self.initialTrips = self.trips
         self.dbVID = UUID().uuidString
@@ -129,7 +146,7 @@ public struct TransfersDB: Codable, Hashable, Equatable {
         var byStopID: [String: [Int]] = [:]
         for i in 0..<all.count {
            let transfer = all[i]
-            var current = byStopID[transfer.topStopId] ?? []
+            var current = byStopID[transfer.fromStopId] ?? []
             current.append(i)
             byStopID[transfer.fromStopId] = current
         }
@@ -170,12 +187,28 @@ public struct StationsDB: Codable, Hashable, Equatable {
     
     public let all: [Stop]
     private let byStopIDIndex: [String: Int]
+    private let stationIDByStopID: [String: String]
     public var ready: DBReady = .ready
+    
+    /// BART's trains stop at platforms ("A10-1") that belong to a station ("LAKE").
+    /// In feeds from before 2025 trains stop at the station itself, whose parent is only a "place_" grouping.
     public init(from stops: [Stop]) {
-        let all = stops.filter({ stop in
-            return stop.locationType == .stop
-        })
+        let byID = Dictionary(stops.map { ($0.stopId, $0) }, uniquingKeysWith: { first, _ in first })
+        var all: [Stop] = []
+        var stationIDs: [String: String] = [:]
+        var added: Set<String> = []
+        for stop in stops where stop.locationType == .stop {
+            var station = stop
+            if let parent = byID[stop.parentStation ?? ""], !parent.stopId.hasPrefix("place_") {
+                station = parent
+            }
+            stationIDs[stop.stopId] = station.stopId
+            if added.insert(station.stopId).inserted {
+                all.append(station)
+            }
+        }
         self.all = all
+        self.stationIDByStopID = stationIDs
         
         var byStopID: [String: Int] = [:]
         for i in 0..<all.count {
@@ -191,6 +224,10 @@ public struct StationsDB: Codable, Hashable, Equatable {
             return nil
         }
         return self.all[index]
+    }
+    /// The station a platform belongs to. Anything that isn't a known platform is returned unchanged.
+    public func stationID(forStop stopId: String) -> String {
+        self.stationIDByStopID[stopId] ?? stopId
     }
 }
 
@@ -217,21 +254,12 @@ public struct StopTimesDB: Codable, Hashable, Equatable {
         for i in 0..<stopTimes.count {
             let stopTime = stopTimes[i]
             byStopTimeID[stopTime.id] = i
-            var current =  byStopID[stopTime.stopId] ?? []
-            current.append(i)
-            byStopID[stopTime.stopId] = current
-            var currentByTripID: [Int] = byTripID[stopTime.tripId] ?? []
-            currentByTripID.append(i)
-            byTripID[stopTime.tripId] = currentByTripID
+            // Appending in place, because taking the list out to change it copies the whole list every time
+            byStopID[stopTime.stopId, default: []].append(i)
+            byTripID[stopTime.tripId, default: []].append(i)
             
-            var currentDepartureHourIndex = byDepartureHourIndex[String(stopTime.departureTime.prefix(2))] ?? []
-            
-            if currentDepartureHourIndex.count == 0 {
-                currentDepartureHourIndex = [i,i]
-            } else if currentDepartureHourIndex.count == 2 {
-                currentDepartureHourIndex = [currentDepartureHourIndex.first!, i]
-            }
-            byDepartureHourIndex[String(stopTime.departureTime.prefix(2))] = currentDepartureHourIndex
+            // The first and last in each hour
+            byDepartureHourIndex[String(stopTime.departureTime.prefix(2)), default: [i, i]][1] = i
             
         }
         
@@ -288,6 +316,20 @@ public struct StopTimesDB: Codable, Hashable, Equatable {
             })
         }
     }
+    /// When a trip leaves its first stop and reaches its last.
+    func ends(ofTrip tripId: String) -> (departure: String, arrival: String)? {
+        guard let indexes = self.byTripIDIndex[tripId], let first = indexes.first, let last = indexes.last else {
+            return nil
+        }
+        return (all[first].departureTime, all[last].arrivalTime)
+    }
+    /// Whether a trip finishes here, so there is no getting on.
+    func isLastStop(_ stopTime: StopTime) -> Bool {
+        return self.lastStop(ofTrip: stopTime.tripId)?.stopSequence == stopTime.stopSequence
+    }
+    func lastStop(ofTrip tripId: String) -> StopTime? {
+        return self.byTripIDIndex[tripId]?.last.map({ all[$0] })
+    }
     ///Shows all stops timesfor a partidular trip
     public func byTripID(_ tripId: String) -> [StopTime]? {
         return self.byTripIDIndex[tripId].map{stopTimeIndexes in
@@ -339,13 +381,7 @@ public struct TripsDB: Codable, Hashable, Equatable {
         for i in 0..<trips.count {
             let trip = trips[i]
             inProgress[trip.tripId] = i
-            if let currentRoute = byRouteIDIndex[trip.routeId] {
-                var currentRouteI = currentRoute
-                currentRouteI.append(i)
-                byRouteIDIndex[trip.routeId] =  currentRouteI
-            } else {
-                byRouteIDIndex[trip.routeId] = [i]
-            }
+            byRouteIDIndex[trip.routeId, default: []].append(i)
         }
         self.byRouteIDIndex = byRouteIDIndex
         /*
@@ -358,9 +394,7 @@ public struct TripsDB: Codable, Hashable, Equatable {
         var byStopID: [String: [Int]] = [:]
         stopTimes.forEach({stopTime in
             if let tripForStopTime = inProgress[stopTime.tripId] {
-                var currentIndexed = (byStopID[stopTime.stopId] ?? [])
-                currentIndexed.append(tripForStopTime)
-                byStopID[stopTime.stopId] = currentIndexed
+                byStopID[stopTime.stopId, default: []].append(tripForStopTime)
             }
             
         })
@@ -449,6 +483,10 @@ public struct RoutesDB: Codable, Hashable, Equatable{
     public var ready: DBReady = .notReady
     
     public init(from routes: [Route], trips: TripsDB, stations: StationsDB) {
+        self.init(from: routes, trips: trips, stations: stations, stationRoutes: nil)
+    }
+    
+    init(from routes: [Route], trips: TripsDB, stations: StationsDB, stationRoutes: [String: [String]]?) {
         self.all = routes
         var inProgress: [String: Int] = [:]
         for i in 0..<routes.count {
@@ -461,7 +499,9 @@ public struct RoutesDB: Codable, Hashable, Equatable{
         var inProgressByStopID: [String: [Int]] = [:]
         stations.all.forEach({station in
             var routes: [Int] = []
-            if let trips = trips.byStopID(station.stopId) {
+            if let known = stationRoutes {
+                routes = (known[station.stopId] ?? []).compactMap({ inProgress[$0] })
+            } else if let trips = trips.byStopID(station.stopId) {
                 trips.forEach({trip in
                     if let route = inProgress[trip.routeId] {
                         if !routes.contains(route) {

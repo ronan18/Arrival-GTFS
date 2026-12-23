@@ -7,45 +7,19 @@
 
 import Foundation
 public extension Date {
+    /// The moment a GTFS time such as "24:30:00" falls on the current day of service.
+    /// Text that isn't a time gives the current moment.
     init(bartTime: String) {
-        let dateFormatter = DateFormatter()
-        dateFormatter.timeZone = .init(abbreviation: "PST")
-        dateFormatter.dateFormat = "HH:mm:ss"
-       var nextDay = false
-        var updatedBartString = bartTime
-        
-        var hourInt = Int(bartTime.prefix(2))!
-        if hourInt > 23 {
-            hourInt = hourInt - 24
-            nextDay = true
-            updatedBartString = String(updatedBartString.dropFirst(2))
-            updatedBartString = "0\(hourInt)" + updatedBartString
-        }
-        
-        
-        var date = dateFormatter.date(from: updatedBartString)
-        if  date == nil {
-            date = Date()
-           // print("ERROR DATE", bartTime)
-        }
-        
-       
-        let components = Calendar.current.dateComponents([.hour, .minute], from: date!)
-        let hour = components.hour!
-        let minute = components.minute!
-  
-       
-        // get today and apply saved hour & minute
-        var newComponents = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: Date.now)
-        //newComponents.timeZone = .init(abbreviation: "PST")
-        newComponents.hour = hour
-        newComponents.minute = minute
-        
-        var newDate = Calendar.current.date(from: newComponents)!
-        if (nextDay) {
-            newDate = newDate + 60*60*24
-        }
-        self = newDate
+        self.init(bartTime: bartTime, on: Date())
+    }
+    /// The moment a GTFS time falls on the day of service that contains `day`.
+    /// Text that isn't a time gives `day` itself.
+    init(bartTime: String, on day: Date) {
+        self = ServiceDay(containing: day).date(at: bartTime) ?? day
+    }
+    /// Whether this is part of the current day of service, which runs from 3am to 3am in the Bay Area.
+    var isInCurrentServiceDay: Bool {
+        ServiceDay(containing: self).noon == ServiceDay(containing: Date()).noon
     }
 }
 public extension Date {

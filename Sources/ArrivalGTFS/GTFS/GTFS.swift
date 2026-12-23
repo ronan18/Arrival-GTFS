@@ -47,6 +47,27 @@ public class GTFS: Codable {
         self.shapes = nil
     
     }
+    static let bundle = Bundle.module
+    /// Part of a schedule.
+    init(stops: [Stop], routes: [Route], trips: [Trip], stopTimes: [StopTime], calendar: [GTFSCalendar], calendarDates: [CalendarDate]) {
+        self.agencies = []
+        self.stops = stops
+        self.routes = routes
+        self.trips = trips
+        self.stopTimes = stopTimes
+        self.calendar = calendar
+        self.calendarDates = calendarDates
+        self.fareAttributes = nil
+        self.fareRules = nil
+        self.shapes = nil
+        self.frequencies = nil
+        self.transfers = nil
+        self.pathways = nil
+        self.levels = nil
+        self.feedInformation = nil
+        self.translations = nil
+        self.attributions = nil
+    }
     public init() {
         /// Required
        
@@ -79,20 +100,22 @@ public class GTFS: Codable {
     
 }
 
+/// Rows without a value in every required column are skipped, since they can't be used.
 func initializeFile<T: FromCSVLine>(_ path: URL) throws -> [T] {
-    let reader = try CSVReader(path: path)
-    
-    return reader.map { line -> T in
-        T(line: line)
+    let table = try CSVTable(path: path)
+    let missing = T.requiredColumns.filter { !table.header.contains($0) }
+    guard missing.isEmpty else {
+        throw CSVError.missingColumns(missing)
+    }
+
+    return table.rows.compactMap { line -> T? in
+        guard T.requiredColumns.allSatisfy({ line[$0]?.isEmpty == false }) else {
+            return nil
+        }
+        return T(line: line)
     }
 }
 
 func initializeOptionalFile<T: FromCSVLine>(_ path: URL) -> [T]? {
-    let reader = try? CSVReader(path: path)
-    
-    return reader.map { reader -> [T] in
-        reader.map { line -> T in
-            T(line: line)
-        }
-    }
+    try? initializeFile(path)
 }
