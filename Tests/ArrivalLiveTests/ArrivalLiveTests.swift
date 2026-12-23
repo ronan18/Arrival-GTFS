@@ -116,6 +116,48 @@ final class ArrivalLiveTests: XCTestCase {
         XCTAssertThrowsError(try JSONDecoder().decode(LiveTripPlan.self, from: Data(#"{"legs":[]}"#.utf8)))
     }
 
+    func testGettingOnBeforeTheTrainLeaves() {
+        let status = plan().boarding(0).status(trains: [], at: 990)
+        XCTAssertEqual(status.phase, .riding)
+        XCTAssertEqual([status.nextStop, status.isUnsure.map(String.init)], ["B", nil])
+        XCTAssertEqual([status.leg, status.stopsLeft], [0, 2])
+        // Being on the first train says nothing about the second
+        XCTAssertEqual(plan().boarding(0).status(trains: [], at: 1700).phase, .changing)
+    }
+
+    func testBoardingIsJustBeforeATrainLeaves() {
+        XCTAssertNil(plan().status(trains: [], at: 1020 - 91).isBoarding)
+        XCTAssertEqual(plan().status(trains: [], at: 1020 - 90).isBoarding, true)
+        XCTAssertNil(plan().status(trains: [], at: 1021).isBoarding)
+        XCTAssertEqual(plan().status(trains: [], at: 1850).isBoarding, true) // the second train
+        XCTAssertNil(plan(isConnector: true).status(trains: [], at: 1850).isBoarding)
+        XCTAssertEqual(plan().status(trains: [], at: 1020 - 85).change(from: plan().status(trains: [], at: 1020 - 95)), .small)
+    }
+
+    func testChangingTrains() throws {
+        func arriving(_ at: Int, _ platform: String) -> LiveTrain { LiveTrain(stops: ["C": .init(arrives: at, departs: at + 20, isLive: true, platform: platform)]) }
+        let next = LiveTrain(stops: ["C": .init(arrives: 1900, departs: 1920, isLive: true, platform: "2")])
+        XCTAssertNil(plan().status(trains: [], at: 900).connection)
+        var change = try XCTUnwrap(plan().status(trains: [], at: 1100).connection)
+        XCTAssertEqual([change.destination, change.place], ["Richmond", nil])
+        XCTAssertEqual([change.arrives, change.departs, change.minutes], [1600, 1920, 5])
+        XCTAssertFalse(change.isTight)
+        // Late, so there's a minute and a half to get to another platform
+        change = try XCTUnwrap(plan().status(trains: [arriving(1830, "1"), next], at: 1100).connection)
+        XCTAssertEqual([change.place, String(change.isTight)], ["platform 2", "true"])
+        change = try XCTUnwrap(plan().status(trains: [arriving(1830, "2"), next], at: 1100).connection)
+        XCTAssertEqual([change.place, String(change.isTight)], ["same platform", "false"])
+        // Those wait for each other
+        XCTAssertEqual(plan(isConnector: true).status(trains: [arriving(1830, "1"), next], at: 1100).connection?.isTight, false)
+        // Still there while changing, and gone on the last train
+        XCTAssertEqual(plan().status(trains: [arriving(1600, "2"), next], at: 1700).connection?.isSamePlatform, true)
+        XCTAssertNil(plan().status(trains: [], at: 2000).connection)
+
+        let status = plan().status(trains: [arriving(1600, "2"), next], at: 1400)
+        XCTAssertEqual(plan().nextStopNotice(leg: 0, connection: status.connection).body, "Get off and change to the Richmond train on the same platform")
+        XCTAssertEqual(plan().nextStopNotice(leg: 1).body, "Get off")
+    }
+
     func testAsksWhetherSomeoneGotOn() {
         XCTAssertNil(plan().status(trains: [], at: 900).isUnsure)
         XCTAssertEqual(plan().status(trains: [], at: 1100).isUnsure, true)
