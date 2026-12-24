@@ -76,6 +76,14 @@ public enum LiveNames {
         guard let note = name.firstIndex(of: "("), note > name.startIndex else { return name }
         return name[..<note].trimmingCharacters(in: .whitespaces)
     }
+    /// A station's name where there isn't much room, such as "SFO Airport".
+    public static func station(_ id: String, name: String) -> String {
+        switch id {
+        case "SFIA": "SFO Airport"
+        case "OAKL": "OAK Airport"
+        default: place(name)
+        }
+    }
     /// The number of a platform such as "M16-2". Nil if BART lists it some other way.
     public static func platform(_ id: String) -> String? {
         guard let number = id.split(separator: "-").last, id.contains("-"), number.count <= 2, number.allSatisfy(\.isNumber) else {

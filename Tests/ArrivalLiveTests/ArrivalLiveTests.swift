@@ -227,6 +227,32 @@ final class ArrivalLiveTests: XCTestCase {
         XCTAssertEqual(plan().nextStopNotice(leg: 1).body, "Get off")
     }
 
+    func testArrivingIsJustBeforeTheStopToGetOffAt() throws {
+        // C at 1600, then D at 2200
+        XCTAssertNil(plan().status(trains: [], at: 1300).isArriving) // B isn't where to get off
+        XCTAssertNil(plan().status(trains: [], at: 1554).isArriving)
+        let next = plan().status(trains: [], at: 1540), arriving = plan().status(trains: [], at: 1555)
+        XCTAssertEqual(arriving.isArriving, true)
+        XCTAssertEqual(arriving.change(from: next), .small)
+        let notice = try XCTUnwrap(plan().notice(from: next, to: arriving))
+        XCTAssertEqual([notice.title, notice.body], ["Arriving at C", "Get off and change to the Richmond train"])
+        XCTAssertTrue(notice.isArriving && notice.isNextStop && !notice.isDelay)
+        XCTAssertNil(plan().notice(from: arriving, to: plan().status(trains: [], at: 1570)))
+        XCTAssertNil(plan().status(trains: [], at: 1700).isArriving) // waiting for the next train
+        XCTAssertEqual(plan().status(trains: [], at: 2160).isArriving, true)
+        // Only the latter, if nobody looked in between
+        XCTAssertEqual(plan().notice(from: plan().status(trains: [], at: 1200), to: arriving)?.title, "Arriving at C")
+        // Goes by when the train really gets there, and not at all if it skips the stop
+        func late(_ seconds: Int, isSkipped: Bool = false) -> LiveTrain { LiveTrain(stops: ["C": .init(arrives: 1600 + seconds, departs: 1620 + seconds, isLive: true, isSkipped: isSkipped)]) }
+        XCTAssertNil(plan().status(trains: [late(300)], at: 1600).isArriving)
+        XCTAssertEqual(plan().status(trains: [late(300)], at: 1860).isArriving, true)
+        XCTAssertNil(plan().status(trains: [late(0, isSkipped: true)], at: 1570).isArriving)
+        // Leaves time after saying that it's next where stops are close together
+        func visit(_ arrives: Int) -> LiveTripPlan.Visit { .init(arrives: arrives, departs: arrives + 20, hasLeft: false, isLive: false, isSkipped: false) }
+        XCTAssertEqual(LiveTripPlan.arriving([visit(1000), visit(1080)]), 1050)
+        XCTAssertEqual(LiveTripPlan.arriving([visit(1000), visit(1010)]), 1010)
+    }
+
     func testAsksWhetherSomeoneGotOn() {
         XCTAssertNil(plan().status(trains: [], at: 900).isUnsure)
         XCTAssertEqual(plan().status(trains: [], at: 1100).isUnsure, true)

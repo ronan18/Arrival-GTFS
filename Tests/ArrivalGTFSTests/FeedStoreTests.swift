@@ -234,6 +234,37 @@ final class FeedStoreTests: XCTestCase {
         XCTAssertEqual(started?.trips.all.map(\.serviceId), ["spring"])
     }
 
+    func testNextScheduleCanBeAdded() async throws {
+        let store = makeStore(Clock("20260105"))
+        publish("winter", from: "20260101", to: "20260131")
+        let current = try await store.update()
+        let db = try XCTUnwrap(current)
+        let none = await store.next(), nothing = await store.addingNext(to: db)
+        XCTAssertNil(none)
+        XCTAssertNil(nothing)
+
+        // It starts before the other one ends, and has a trip with the same id
+        publish("spring", from: "20260130", to: "20260430")
+        _ = try await store.update(force: true)
+        let next = await store.next(), added = await store.addingNext(to: db)
+        XCTAssertEqual(next?.start, date("20260130 03:00"))
+        let both = try XCTUnwrap(added)
+        func services(_ day: String) throws -> Set<String> { both.activeServices(on: try XCTUnwrap(ServiceDay(gtfsDate: day))) }
+        XCTAssertEqual(try services("20260129"), ["winter"])
+        XCTAssertEqual(try services("20260130"), ["spring"])
+        XCTAssertEqual(try services("20260430"), ["spring"])
+        XCTAssertEqual(both.stations.all, db.stations.all)
+        XCTAssertEqual(both.routes.all.count, 1)
+        XCTAssertEqual(Set(both.trips.all.map { $0.id + $0.serviceId }), ["t1winter", "t1-nextspring"])
+        XCTAssertEqual(both.stopTimes.byTripID("t1"), db.stopTimes.byTripID("t1"))
+        XCTAssertEqual(both.stopTimes.byTripID("t1-next")?.map(\.stopId), ["LAKE"])
+
+        try Data().write(to: directory.appendingPathComponent("next/stop_times.txt"))
+        let damaged = await store.addingNext(to: db), left = await store.next()
+        XCTAssertNil(damaged)
+        XCTAssertNil(left)
+    }
+
     func testRevisedScheduleReplacesCurrent() async throws {
         let store = makeStore(Clock("20260105"))
         publish("winter", from: "20260101", to: "20260131")
@@ -443,6 +474,8 @@ final class ScheduleTests: XCTestCase {
                 let expected = (core.db.stopTimes.byStopID(station.stopId) ?? [])
                     .filter { services.contains(core.db.trips.byTripID($0.tripId)!.serviceId) }
                     .filter { $0.id != core.db.stopTimes.byTripID($0.tripId)!.last!.id }
+                    // Where a train turns around at SFO, it leaves from the second of its two stops
+                    .filter { stop in !core.db.stopTimes.byTripID(stop.tripId)!.contains { $0.stopId == stop.stopId && $0.stopSequence == stop.stopSequence + 1 } }
                     .compactMap { morning.date(at: $0.departureTime) }.min()
                 let board = await core.arrivals(for: station, at: at)
                 let first = try XCTUnwrap(board.first, "\(station.stopId) \(time)")

@@ -49,22 +49,24 @@ public class GTFS: Codable {
     }
     static let bundle = Bundle.module
     /// Part of a schedule.
-    init(stops: [Stop], routes: [Route], trips: [Trip], stopTimes: [StopTime], calendar: [GTFSCalendar], calendarDates: [CalendarDate]) {
-        self.agencies = []
+    init(stops: [Stop], routes: [Route], trips: [Trip], stopTimes: [StopTime], calendar: [GTFSCalendar], calendarDates: [CalendarDate],
+         agencies: [Agency] = [], transfers: [Transfer]? = nil, fareAttributes: [FareAttribute]? = nil, fareRules: [FareRule]? = nil,
+         frequencies: [Frequency]? = nil, feedInformation: [FeedInfo]? = nil) {
+        self.agencies = agencies
         self.stops = stops
         self.routes = routes
         self.trips = trips
         self.stopTimes = stopTimes
         self.calendar = calendar
         self.calendarDates = calendarDates
-        self.fareAttributes = nil
-        self.fareRules = nil
+        self.fareAttributes = fareAttributes
+        self.fareRules = fareRules
         self.shapes = nil
-        self.frequencies = nil
-        self.transfers = nil
+        self.frequencies = frequencies
+        self.transfers = transfers
         self.pathways = nil
         self.levels = nil
-        self.feedInformation = nil
+        self.feedInformation = feedInformation
         self.translations = nil
         self.attributions = nil
     }

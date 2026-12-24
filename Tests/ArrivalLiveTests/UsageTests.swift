@@ -56,6 +56,20 @@ final class UsageTests: XCTestCase {
         ledger.clear()
         XCTAssertNil(ledger.take(channel: .appstore, version: "1"))
     }
+    func testWidgetSettings() {
+        XCTAssertEqual(UsageWidget.settings([], hasTrips: true), ["widget.any.off"])
+        let settings = UsageWidget.settings([.trip, .small, .lockScreen], hasTrips: false)
+        XCTAssertEqual(settings, ["widget.any.on", "widget.trip.on", "widget.ahead.off", "widget.station.off", "widget.size.small.on",
+                                  "widget.size.medium.off", "widget.size.large.off", "widget.size.lock.on", "widget.chosen.off", "widget.recommends.off"])
+    }
+    func testModelVersions() {
+        XCTAssertEqual(UsageModel.name(version: 1, isRight: true), "widget.model.1.right")
+        let versions = UsageModel.versions(in: [.init(name: "widget.model.1.right", count: 6), .init(name: "widget.model.10.right", count: 9),
+                                                .init(name: "widget.model.1.wrong", count: 2), .init(name: "widget.trip", count: 5)])
+        XCTAssertEqual(versions.map(\.version), [10, 1])
+        XCTAssertEqual(versions.map(\.right), [9, 6])
+        XCTAssertEqual(versions.map(\.total), [9, 8])
+    }
     func testTrip() {
         func stop(_ station: String, _ at: Int) -> LiveTripPlan.Stop { .init(station: station, name: station, sequence: at, arrives: at, departs: at) }
         let start = Int(date("2026-12-24T08:00:00-08:00").timeIntervalSince1970)

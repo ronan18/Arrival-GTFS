@@ -125,7 +125,12 @@ public class ArrivalGTFSCore {
     }
     
     private func canBoard(_ stopTime: StopTime) -> Bool {
-        stopTime.pickupType != .noPickupAvailable && !self.db.stopTimes.isLastStop(stopTime)
+        stopTime.pickupType != .noPickupAvailable && !self.db.stopTimes.isLastStop(stopTime) && !self.isTurning(stopTime)
+    }
+    
+    /// Whether a train only turns around here, as some do at SFO. The schedule has that as two stops, and it leaves from the second.
+    private func isTurning(_ stopTime: StopTime) -> Bool {
+        self.db.stopTimes.byStopTimeID(stopTime.tripId + stopTime.stopId + String(stopTime.stopSequence + 1)) != nil
     }
     
     private func isRunning(_ stopTime: StopTime, in services: Set<String>) -> Bool {
@@ -192,15 +197,19 @@ public class ArrivalGTFSCore {
         // Someone who is on it already can only stay on
         if next == nil, live?.cancelledTrips.contains(tripId) == true { return nil }
         let planner = TripPlanner(db: self.db, realtime: realtime, extraTimeToChange: extraTimeToChange)
-        let visits = planner.visits(self.db.stopTimes.byTripID(tripId) ?? [], on: day, live: live)
-        guard let start = visits.firstIndex(where: { $0.stop.stopId == station }), start + 1 < visits.count else { return nil }
+        let stops = self.db.stopTimes.byTripID(tripId) ?? []
+        let visits = planner.visits(stops, on: day, live: live)
+        // The last one, because a train that turns around at SFO stops there twice and leaves from the second
+        guard let start = visits.lastIndex(where: { $0.stop.stopId == station }), start + 1 < visits.count else { return nil }
         func ride(to end: Int) -> [Connection] {
             (start..<end).map { index in
                 Connection(start: visits[index].stop, end: visits[index + 1].stop, tripId: tripId, routeId: trip.routeId, day: day,
                            startDelay: visits[index].departureDelay, endDelay: visits[index + 1].arrivalDelay)
             }
         }
-        let first = next.flatMap { next in visits.firstIndex { $0.stop.stopId == next } }.map { max($0, start + 1) } ?? start + 1
+        // The train may skip that station, and then it is the one after. Not one that it has already been to
+        let earliest = next.flatMap { next in stops.first { $0.stopId == next && $0.stopSequence > visits[start].stop.stopSequence } }?.stopSequence ?? 0
+        guard let first = visits.indices.first(where: { $0 > start && visits[$0].stop.stopSequence >= earliest }) else { return nil }
         if let end = visits.indices[first...].first(where: { visits[$0].stop.stopId == destination }) { return ride(to: end) }
         
         let timetable = TripPlanner.Timetable(planner, from: Date(timeIntervalSinceReferenceDate: visits[first].arrival),

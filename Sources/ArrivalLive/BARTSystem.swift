@@ -12,6 +12,8 @@ public struct SystemNow: Codable, Equatable, Sendable {
         public var late = 0
         /// Added up over its trains, in seconds.
         public var delay = 0
+        /// How much time a train lost in the last half hour, on average, in seconds. Less than 0 when they're catching up. Nil when no train got anywhere.
+        public var lost: Int?
         public init(line: String) { self.line = line }
         public var averageDelay: Int { trains == 0 ? 0 : delay / trains }
     }
@@ -68,6 +70,23 @@ public struct SystemNow: Codable, Equatable, Sendable {
         public init(text: String, first: Int, last: Int) { (self.text, self.first, self.last) = (text, first, last) }
     }
 
+    /// A stretch between two stations where the last trains all lost time, so the next ones probably will too.
+    public struct Slowdown: Codable, Equatable, Sendable {
+        /// The stations' names.
+        public let from: String
+        public let to: String
+        /// What the middle one of them lost, in seconds.
+        public let lost: Int
+        /// How many went through in the last half hour, and of which lines.
+        public let trains: Int
+        public let lines: [String]
+        /// The ones that get to `to` in the next half hour, the first one first.
+        public var coming: [Train] = []
+        public init(from: String, to: String, lost: Int, trains: Int, lines: [String], coming: [Train] = []) {
+            (self.from, self.to, self.lost, self.trains, self.lines, self.coming) = (from, to, lost, trains, lines, coming)
+        }
+    }
+
     /// How far off the estimates were, by phones that were on the train.
     public struct Check: Codable, Equatable, Sendable {
         /// From one station to the next.
@@ -106,6 +125,10 @@ public struct SystemNow: Codable, Equatable, Sendable {
     /// Trains that pass a station they should stop at, which is `station`.
     public var skipping: [Train] = []
     public var alerts: [Alert] = []
+    /// Where trains are losing time, the worst first. Nil from a server that doesn't have this yet.
+    public var slowdowns: [Slowdown]?
+    /// Like `Line.lost`, for all trains.
+    public var lost: Int?
     /// Every 5 minutes since the day started.
     public var today: [Point] = []
 
@@ -184,8 +207,19 @@ public struct SystemCounts: Codable, Equatable, Sendable {
     public struct Comparison: Codable, Equatable, Sendable {
         public var bart = Departures()
         public var arrival = Departures()
+        /// What Arrival's would have been without adjusting for each train. Nil for days from before that was counted.
+        public var plain: Departures?
         public init() {}
-        public static func += (a: inout Self, b: Self) { a.bart += b.bart; a.arrival += b.arrival }
+        public static func += (a: inout Self, b: Self) {
+            if a.plain != nil || b.plain != nil {
+                // Without a number of its own, it was the same
+                var sum = a.plain ?? a.arrival
+                sum += b.plain ?? b.arrival
+                a.plain = sum
+            }
+            a.bart += b.bart
+            a.arrival += b.arrival
+        }
         /// How much smaller Arrival's average error is, as a share of BART's. Under 0 when it's larger.
         public var gain: Double { bart.off == 0 ? (arrival.off == 0 ? 0 : -1) : 1 - arrival.averageOff / bart.averageOff }
     }
@@ -193,11 +227,12 @@ public struct SystemCounts: Codable, Equatable, Sendable {
     /// By from how many minutes ahead it was (`PredictionCorrection.minutes`). Nil for days and servers from before this was counted.
     public var comparisons: [String: Comparison]?
     /// - Parameters: how much later the train left than each said, in seconds.
-    public mutating func compare(ahead minutes: Int, bart: Int, arrival: Int) {
+    public mutating func compare(ahead minutes: Int, bart: Int, arrival: Int, plain: Int? = nil) {
         var all = comparisons ?? [:]
         comparisons = nil
         all[String(minutes), default: .init()].bart.add(bart)
         all[String(minutes)]!.arrival.add(arrival)
+        if let plain { all[String(minutes)]!.plain = all[String(minutes)]!.plain ?? .init() ; all[String(minutes)]!.plain!.add(plain) }
         comparisons = all
     }
     /// All of `comparisons` where something was added. Under 2 minutes ahead both are always the same. Nil when there are none.

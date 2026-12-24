@@ -10,12 +10,15 @@ public struct LiveStationStatus: Codable, Hashable, Sendable {
         public let departs: Int
         /// Whether BART is predicting it, rather than it only being in the schedule.
         public let isLive: Bool
+        /// How many seconds late that is. Nil from something older than this.
+        public let late: Int?
 
-        public init(destination: String, color: String?, departs: Int, isLive: Bool) {
+        public init(destination: String, color: String?, departs: Int, isLive: Bool, late: Int? = nil) {
             self.destination = destination
             self.color = color
             self.departs = departs
             self.isLive = isLive
+            self.late = late
         }
     }
     /// How many trains fit, and a few more for when there are no updates.

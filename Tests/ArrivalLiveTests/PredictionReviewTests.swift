@@ -51,6 +51,20 @@ final class PredictionReviewTests: XCTestCase {
         perfect.arrival.add(5)
         XCTAssertEqual(perfect.gain, -1)
     }
+    /// Days from before trains were adjusted count as if that did nothing.
+    func testAddsUpWithAndWithoutTrains() {
+        var old = SystemCounts(), new = SystemCounts()
+        old.compare(ahead: 10, bart: 60, arrival: 40)
+        XCTAssertNil(old.compared?.plain)
+        new.compare(ahead: 10, bart: 60, arrival: 10, plain: 20)
+        for (a, b) in [(old, new), (new, old)] {
+            var sum = a
+            sum += b
+            XCTAssertEqual(sum.compared?.plain?.averageOff, 30)
+            XCTAssertEqual(sum.compared?.arrival.averageOff, 25)
+            XCTAssertEqual(sum.compared?.plain?.count, 2)
+        }
+    }
     /// From an app that is older than the build being sent along.
     func testRequestsWithoutAChannel() throws {
         let old = #"{"token":"ab","isDevelopment":false,"station":{"station":"ROCK"}}"#

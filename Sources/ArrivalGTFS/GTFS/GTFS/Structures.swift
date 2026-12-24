@@ -211,10 +211,10 @@ public enum RouteType: Int, Codable, Equatable, Hashable {
 public struct Trip: Identifiable, Codable, Equatable, Hashable, FromCSVLine {
     static let requiredColumns = ["route_id", "service_id", "trip_id"]
 
-    public let id: String
+    public internal(set) var id: String
     public let routeId: String
-    public let serviceId: String
-    public let tripId: String
+    public internal(set) var serviceId: String
+    public internal(set) var tripId: String
     public let tripHeadsign: String?
     public let tripShortName: String?
     public let directionId: Direction?
@@ -286,7 +286,7 @@ public struct StopTime: Identifiable, Codable, FromCSVLine, Equatable, Hashable 
     static let requiredColumns = ["trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence"]
 
     
-    public let tripId: String
+    public internal(set) var tripId: String
     public let arrivalTime: String
     public let departureTime: String
     public var arrivalDelay: TimeInterval? = nil
@@ -396,7 +396,7 @@ public enum Timepoint: Int, Codable, Equatable, Hashable {
 public struct GTFSCalendar: Codable, FromCSVLine, Equatable, Hashable {
     static let requiredColumns = ["service_id", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "start_date", "end_date"]
 
-    public let serviceId: String
+    public internal(set) var serviceId: String
     public let monday: ServiceAvailable
     public let tuesday: ServiceAvailable
     public let wednesday: ServiceAvailable
@@ -405,7 +405,7 @@ public struct GTFSCalendar: Codable, FromCSVLine, Equatable, Hashable {
     public let saturday: ServiceAvailable
     public let sunday: ServiceAvailable
     public let startDate: Date
-    public let endDate: Date
+    public internal(set) var endDate: Date
 
     public init(line: CSVLine) {
         serviceId = line["service_id"]!
@@ -443,7 +443,7 @@ public enum ServiceAvailable: Int, Codable, Equatable, Hashable {
 public struct CalendarDate: Codable, FromCSVLine, Equatable, Hashable {
     static let requiredColumns = ["service_id", "date", "exception_type"]
 
-    public let serviceId: String
+    public internal(set) var serviceId: String
     public let date: String
     public let exceptionType: ExceptionType
 

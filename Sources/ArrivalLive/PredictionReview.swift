@@ -11,9 +11,27 @@ public struct CorrectionStatus: Codable, Equatable, Sendable {
     public var off: Set<UsageChannel>
     /// Whether the server's own settings turn it off for everyone, whatever `off` says.
     public var isStopped: Bool
+    /// Adjusting for each train by how it's going right now. Nil while there are too few days for that.
+    public var live: Live?
 
-    public init(table: PredictionCorrection, days: Int, needed: Int, off: Set<UsageChannel>, isStopped: Bool) {
-        (self.table, self.days, self.needed, self.off, self.isStopped) = (table, days, needed, off, isStopped)
+    public struct Live: Codable, Equatable, Sendable {
+        /// How many days it learned from.
+        public var days: Int
+        /// How much better it was than the table alone on days it didn't learn from, as a share.
+        public var gain: Double
+        /// Only when it's enough better.
+        public var isUsed: Bool
+        /// Whether it may add over 2 minutes when the trains right before were very late too. Nil from an older server.
+        public var isRaising: Bool?
+        /// Whether it goes by how the whole system, the line and the track ahead are doing too. Nil from an older server.
+        public var isSpreading: Bool?
+        public init(days: Int, gain: Double, isUsed: Bool, isRaising: Bool? = nil, isSpreading: Bool? = nil) {
+            (self.days, self.gain, self.isUsed, self.isRaising, self.isSpreading) = (days, gain, isUsed, isRaising, isSpreading)
+        }
+    }
+
+    public init(table: PredictionCorrection, days: Int, needed: Int, off: Set<UsageChannel>, isStopped: Bool, live: Live? = nil) {
+        (self.table, self.days, self.needed, self.off, self.isStopped, self.live) = (table, days, needed, off, isStopped, live)
     }
 }
 

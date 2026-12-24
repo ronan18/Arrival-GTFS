@@ -202,12 +202,11 @@ struct TripPlanner {
             guard let trip = bestTrip(in: hops, from: origin, to: destination, at: earliest, backwards: backwards, arriving: arriving) else {
                 break
             }
-            // The last one arrives no sooner, so it is pointless if this one leaves later without more changes
-            if let last = found.last, last.arrival >= trip.arrival, last.rides.count >= trip.rides.count {
+            // Any that arrive no sooner are pointless if this one leaves later without more changes
+            while let last = found.last, last.arrival >= trip.arrival, last.rides.count >= trip.rides.count {
                 found.removeLast()
-            } else if found.count == count {
-                break
             }
+            if found.count == count { break }
             found.append(trip)
             earliest = hops[trip.rides[0].lowerBound].departure + 1
         }
@@ -249,7 +248,8 @@ struct TripPlanner {
             if hop.canBoard {
                 if hop.from == origin {
                     let spare = arriving.map { spareTime(from: $0, to: hop) } ?? Self.ampleSlack
-                    if aboard[hop.tripKey] == nil, spare >= 0 {
+                    // Waiting for a train beats going to meet it somewhere else first
+                    if aboard[hop.tripKey].map({ $0.rides > 1 }) ?? true, spare >= 0 {
                         aboard[hop.tripKey] = Aboard(board: index, previous: nil, rides: 1, slack: min(spare, Self.ampleSlack))
                     }
                 } else {
@@ -263,7 +263,7 @@ struct TripPlanner {
                         let spare = hop.departure - here.arrival
                             - (backwards ? timeToChange(from: hop, to: arriving) : timeToChange(from: arriving, to: hop))
                         let slack = min(spare, here.slack)
-                        guard spare >= 0,
+                        guard spare >= 0, Self.isSameNight(arriving.day, hop.day),
                               ride.map({ (here.rides + 1, -slack) < ($0.rides, -$0.slack) }) ?? true else { continue }
                         aboard[hop.tripKey] = Aboard(board: index, previous: way, rides: here.rides + 1, slack: slack)
                     }
@@ -283,7 +283,7 @@ struct TripPlanner {
                 let isBeaten = (ways[hop.to] ?? []).contains { way in
                     let other = reached[way], arriving = hops[other.alight]
                     return other.arrival <= new.arrival && other.rides <= new.rides && other.slack >= new.slack
-                        && arriving.routeID == hop.routeID && arriving.isLive == hop.isLive
+                        && arriving.routeID == hop.routeID && arriving.isLive == hop.isLive && Self.isSameNight(arriving.day, hop.day)
                         && platform(of: arriving, backwards) == platform(of: hop, backwards)
                 }
                 if isBeaten { continue }
@@ -309,10 +309,14 @@ struct TripPlanner {
 
     /// Time left over when changing to a train. Negative if there isn't enough, or it is the same train.
     private func spareTime(from: Arriving, to: Hop) -> TimeInterval {
-        guard to.start.tripId != from.tripId || to.day.gtfsDate != from.day.gtfsDate else { return -.infinity }
+        guard to.start.tripId != from.tripId, Self.isSameNight(from.day, to.day) else { return -.infinity }
         return to.departure - from.visit.arrival
             - timeToChange(from: from.visit.platform, of: from.routeID, to: to.startPlatform, of: to.routeID, isLive: from.visit.isLive || to.isLive)
     }
+
+    /// Whether someone can wait for a train at the station where another one took them. BART closes its stations between two
+    /// days of service, so nobody can change to a train in the morning.
+    private static func isSameNight(_ a: ServiceDay, _ b: ServiceDay) -> Bool { a.noon == b.noon }
 
     func timeToChange(from: Hop, to: Hop) -> TimeInterval {
         timeToChange(from: from.endPlatform, of: from.routeID, to: to.startPlatform, of: to.routeID, isLive: from.isLive || to.isLive)
@@ -365,8 +369,10 @@ struct TripPlanner {
                     let a = run.visits[order], b = run.visits[order + 1]
                     guard a.departure >= start.timeIntervalSinceReferenceDate,
                           b.arrival <= end.timeIntervalSinceReferenceDate else { continue }
-                    let canBoard = a.stop.pickupType != .noPickupAvailable
-                    let canAlight = b.stop.dropOffType != .noDropOffAvailable
+                    // Trains that turn around at SFO have two stops there. People get off at the first and on at the second
+                    let isTurning = a.stop.stopId == b.stop.stopId
+                    let canBoard = !isTurning && a.stop.pickupType != .noPickupAvailable
+                    let canAlight = !isTurning && b.stop.dropOffType != .noDropOffAvailable
                     hops.append(Hop(run: run, position: order, tripKey: tripKey, isLive: a.isLive || b.isLive,
                                     from: backwards ? b.stop.stopId : a.stop.stopId,
                                     to: backwards ? a.stop.stopId : b.stop.stopId,

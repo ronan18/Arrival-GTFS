@@ -8,7 +8,8 @@ let package = Package(
     platforms: [
           
            .iOS(.v15),
-           .macOS(.v13)
+           .macOS(.v13),
+           .watchOS("10.0")
        ],
     products: [
         // Products define the executables and libraries a package produces, and make them visible to other packages.

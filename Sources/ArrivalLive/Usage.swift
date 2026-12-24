@@ -70,6 +70,8 @@ public enum UsageKind: String, CaseIterable, Sendable {
     /// How long it took until there were trains on screen.
     case launch
     case setting, system
+    /// Links to a trip. The server counts these itself. See `UsageShare`.
+    case share
 
     public func key(_ name: String) -> String { "\(rawValue)/\(name)" }
 }
@@ -78,12 +80,29 @@ public enum UsageKind: String, CaseIterable, Sendable {
 public enum UsageFeature: String, CaseIterable, Sendable {
     case station = "station.choose", destination = "destination.choose", direction = "direction.choose", time = "time.choose"
     case train = "train.open", trip = "trip.open", alerts = "alerts.open", settings = "settings.open"
-    case start = "trip.start", arrive = "trip.arrive", end = "trip.end"
+    case start = "trip.start", arrive = "trip.arrive", end = "trip.end", share = "trip.share"
     case aboard = "trip.aboard", missed = "trip.missed", switched = "trip.switch", quicker = "trip.quicker"
     case noticedAboard = "trip.noticed.aboard", noticedMissed = "trip.noticed.missed", noticedOther = "trip.noticed.other", replanned = "trip.replanned"
     case liveStation = "live.station"
     case siriTrains = "siri.trains", siriPlan = "siri.plan", siriArrival = "siri.arrival", siriAlerts = "siri.alerts"
     case siriOpen = "siri.open", siriSearch = "siri.search", siriStatus = "siri.status", siriStart = "siri.start", siriEnd = "siri.end"
+    case widgetTrip = "widget.trip", widgetAhead = "widget.ahead", widgetStation = "widget.station"
+    /// Opened a way back that was only guessed, from either of the widgets with trips. Counted along with that one.
+    case widgetReturn = "widget.return"
+    /// Not something people do: iOS let the app update its widgets while it wasn't open.
+    case widgetRefresh = "widget.refresh"
+    // Also not what people do: how the trips that widgets recommend compare to the ones that were looked up, by the day after.
+    case predictedFirst = "widget.predicted.first", predictedListed = "widget.predicted.listed"
+    case predictedMissed = "widget.predicted.missed", predictedNew = "widget.predicted.new"
+    case recommendedUsed = "widget.recommended.used", recommendedUnused = "widget.recommended.unused"
+    case guessedUsed = "widget.guessed.used", guessedUnused = "widget.guessed.unused"
+    // Why a trip wasn't recommended, and which way a guess was off
+    case missedUnsure = "widget.missed.unsure", missedTime = "widget.missed.time", missedDay = "widget.missed.day"
+    case guessedEarly = "widget.guessed.early", guessedLate = "widget.guessed.late"
+    /// Days on which what a phone tuned for itself did better or worse than the usual settings.
+    case tunedBetter = "widget.tuned.better", tunedSame = "widget.tuned.same", tunedWorse = "widget.tuned.worse"
+
+    public var isWidget: Bool { rawValue.hasPrefix("widget.") }
 
     public var title: String {
         switch self {
@@ -98,6 +117,7 @@ public enum UsageFeature: String, CaseIterable, Sendable {
         case .start: "Started a trip"
         case .arrive: "Arrived"
         case .end: "Ended a trip early"
+        case .share: "Shared a trip"
         case .aboard: "Said they're on the train"
         case .missed: "Said they missed it"
         case .switched: "Took a different train"
@@ -116,6 +136,96 @@ public enum UsageFeature: String, CaseIterable, Sendable {
         case .siriStatus: "Siri: trip status"
         case .siriStart: "Siri: start a trip"
         case .siriEnd: "Siri: end a trip"
+        case .widgetTrip: "Next Trip"
+        case .widgetAhead: "Trips Ahead"
+        case .widgetStation: "Your Station"
+        case .widgetReturn: "Guessed ride back"
+        case .widgetRefresh: "Updated in the background"
+        case .predictedFirst: "Recommended first"
+        case .predictedListed: "Recommended, but not first"
+        case .predictedMissed: "Not recommended"
+        case .predictedNew: "Never looked up before"
+        case .recommendedUsed: "Recommended trips"
+        case .recommendedUnused: "Recommended trips that weren't"
+        case .guessedUsed: "Guessed rides back"
+        case .guessedUnused: "Guessed rides back that weren't"
+        case .missedUnsure: "Not sure enough"
+        case .missedTime: "Usually at another time"
+        case .missedDay: "Usually on other days"
+        case .guessedEarly: "They left earlier"
+        case .guessedLate: "They left later"
+        case .tunedBetter: "Better"
+        case .tunedSame: "The same"
+        case .tunedWorse: "Worse"
+        }
+    }
+}
+
+/// Which widgets someone has, counted once a day as settings such as "widget.trip.on".
+public enum UsageWidget: String, CaseIterable, Sendable {
+    case any, trip, ahead, station
+    // Only counted for people with a widget
+    case small = "size.small", medium = "size.medium", large = "size.large", lockScreen = "size.lock"
+    /// Whether there are habits to recommend trips from.
+    case hasTrips = "recommends"
+    /// Whether they picked a station themselves.
+    case chosen
+
+    public static let prefix = "widget."
+    public static let kinds: [Self] = [.trip, .ahead, .station]
+    public static let sizes: [Self] = [.small, .medium, .large, .lockScreen]
+
+    /// The settings to count.
+    /// - Parameter widgets: what is on the Home Screen and Lock Screen.
+    public static func settings(_ widgets: Set<Self>, hasTrips: Bool) -> [String] {
+        func setting(_ widget: Self, _ isOn: Bool) -> String { "\(prefix)\(widget.rawValue).\(isOn ? "on" : "off")" }
+        guard !widgets.isEmpty else { return [setting(.any, false)] }
+        return [setting(.any, true)] + (kinds + sizes + [.chosen]).map { setting($0, widgets.contains($0)) } + [setting(.hasTrips, hasTrips)]
+    }
+
+    public var title: String {
+        switch self {
+        case .any: "Have a widget"
+        case .trip: "Next Trip"
+        case .ahead: "Trips Ahead"
+        case .station: "Your Station"
+        case .small: "Small"
+        case .medium: "Medium"
+        case .large: "Large"
+        case .lockScreen: "Lock Screen"
+        case .hasTrips: "Have trips to recommend"
+        case .chosen: "Chose a station"
+        }
+    }
+}
+
+/// How often each version of the forecasts was right, counted as features such as "widget.model.1.right".
+public enum UsageModel {
+    public static let prefix = "widget.model."
+    public static func name(version: Int, isRight: Bool) -> String { "\(prefix)\(version).\(isRight ? "right" : "wrong")" }
+    /// The counts of every version that there are any of, the newest first.
+    public static func versions(in counts: [UsageSummary.Count]) -> [(version: Int, right: Int, total: Int)] {
+        let found = Dictionary(grouping: counts.filter { $0.name.hasPrefix(prefix) }) { Int($0.name.dropFirst(prefix.count).prefix { $0 != "." }) }
+        return found.compactMap { version, counts in
+            guard let version else { return nil }
+            return (version, counts.filter { $0.name == name(version: version, isRight: true) }.reduce(0) { $0 + $1.count }, counts.reduce(0) { $0 + $1.count })
+        }.sorted { $0.version > $1.version }
+    }
+}
+
+/// What happens with links to a trip.
+public enum UsageShare: String, CaseIterable, Sendable {
+    case made
+    /// Opened by anyone, once for each link.
+    case opened
+    /// Every time that a page is opened.
+    case views
+
+    public var title: String {
+        switch self {
+        case .made: "Links made"
+        case .opened: "Links opened"
+        case .views: "Page views"
         }
     }
 }
@@ -169,6 +279,7 @@ public enum UsageFailure: String, CaseIterable, Sendable {
     case schedule, realtime, alerts
     case noWay = "noway", tripStart = "trip.start"
     case activity = "live.start", liveServer = "live.server"
+    case widgets
 
     public var title: String {
         switch self {
@@ -179,6 +290,7 @@ public enum UsageFailure: String, CaseIterable, Sendable {
         case .tripStart: "Trip didn't start"
         case .activity: "Live Activity didn't start"
         case .liveServer: "Live Activity server"
+        case .widgets: "Widgets couldn't be updated"
         }
     }
 }

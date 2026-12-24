@@ -131,6 +131,8 @@ public struct LiveTripStatus: Codable, Hashable, Sendable {
     public var isUnsure: Bool?
     /// Whether the train is about to leave, so that someone can say they're on it.
     public var isBoarding: Bool?
+    /// Whether the train is about to get to where someone gets off. Nil from a server that is older than this.
+    public var isArriving: Bool?
     /// The change of trains that is next while riding, or going on.
     public var connection: Connection?
 
@@ -215,6 +217,14 @@ extension LiveTripPlan {
     }
     /// How long after a train leaves to ask whether someone is on it.
     static let unsureFor = 5 * 60
+    /// How long before a train gets in to say so: enough to get up and to the doors.
+    static let arrivingFor = 45
+    /// From when a train counts as arriving where someone gets off. Where stops are close together that is later, to not come right
+    /// after saying that the stop is next.
+    public static func arriving(_ visits: [Visit]) -> Int {
+        let arrives = visits[visits.count - 1].arrives
+        return arrives - min(arrivingFor, max(0, arrives - visits[visits.count - 2].departs) / 2)
+    }
     /// How long before a train leaves someone could be getting on.
     static let boardingFor = 90
 
@@ -261,6 +271,7 @@ extension LiveTripPlan {
             status.stopsLeft = stops[next...].filter { !$0.isSkipped }.count
             status.late = stops.last!.arrives - leg.to.arrives
             status.isLive = stops[next...].contains(where: \.isLive)
+            if status.stopsLeft == 1, !stops.last!.isSkipped, now >= Self.arriving(stops) { status.isArriving = true }
         } else {
             status.stopsLeft = stops.dropFirst().filter { !$0.isSkipped }.count
             status.late = stops[0].departs - leg.from.departs
@@ -326,13 +337,16 @@ public struct LiveNotice: Hashable, Sendable {
     public let body: String
     /// Whether this says to get off next. That is soon over, unlike the rest.
     public let isNextStop: Bool
+    /// Whether this says to get off now, because the train is almost there. Then `isNextStop` is set too.
+    public let isArriving: Bool
     /// Whether this says that a train is late.
     public let isDelay: Bool
-    public init(title: String, body: String, isNextStop: Bool = false, isDelay: Bool = false) {
+    public init(title: String, body: String, isNextStop: Bool = false, isArriving: Bool = false, isDelay: Bool = false) {
         self.isDelay = isDelay
         self.title = title
         self.body = body
-        self.isNextStop = isNextStop
+        self.isNextStop = isNextStop || isArriving
+        self.isArriving = isArriving
     }
 }
 
@@ -340,6 +354,13 @@ extension LiveTripPlan {
     /// For when the stop to get off a train is next.
     /// - Parameter connection: what is known about the change there, if there is one.
     public func nextStopNotice(leg index: Int, connection: LiveTripStatus.Connection? = nil) -> LiveNotice {
+        LiveNotice(title: "Next stop: \(legs[index].to.name)", body: gettingOff(leg: index, connection: connection), isNextStop: true)
+    }
+    /// For when a train is about to get to the stop to get off at.
+    public func arrivingNotice(leg index: Int, connection: LiveTripStatus.Connection? = nil) -> LiveNotice {
+        LiveNotice(title: "Arriving at \(legs[index].to.name)", body: gettingOff(leg: index, connection: connection), isArriving: true)
+    }
+    private func gettingOff(leg index: Int, connection: LiveTripStatus.Connection?) -> String {
         var body = "Get off"
         if index + 1 < legs.count {
             body += " and change to the \(legs[index + 1].destination) train"
@@ -350,7 +371,7 @@ extension LiveTripPlan {
             }
             if connection?.mayWait == true { body += ". Go quickly, it may wait for you" }
         }
-        return LiveNotice(title: "Next stop: \(legs[index].to.name)", body: body, isNextStop: true)
+        return body
     }
     /// What to tell someone about when the trip changes, if anything. For delays, see `LiveDelayWatch`.
     public func notice(from old: LiveTripStatus, to new: LiveTripStatus) -> LiveNotice? {
@@ -367,6 +388,7 @@ extension LiveTripPlan {
         case .arrived:
             return nil
         case .riding:
+            if new.isArriving == true, old.isArriving != true || old.leg != new.leg { return arrivingNotice(leg: new.leg, connection: new.connection) }
             guard new.stopsLeft == 1, old.leg != new.leg || old.phase != .riding || old.stopsLeft > 1 else { return nil }
             return nextStopNotice(leg: new.leg, connection: new.connection)
         case .waiting, .changing:
@@ -396,7 +418,7 @@ extension LiveTripStatus {
         if phase != old.phase || leg != old.leg || problem != old.problem || platform != old.platform || trip != old.trip { return .big }
         let times = [(departs, old.departs), (arrives, old.arrives), (finishes, old.finishes)]
         if times.contains(where: { abs($0 - $1) >= 30 }) || nextStop != old.nextStop || stopsLeft != old.stopsLeft || isLive != old.isLive
-            || to != old.to || isUnsure != old.isUnsure || isBoarding != old.isBoarding || connection?.place != old.connection?.place
+            || to != old.to || isUnsure != old.isUnsure || isBoarding != old.isBoarding || isArriving != old.isArriving || connection?.place != old.connection?.place
             || connection?.isTight != old.connection?.isTight {
             return .small
         }

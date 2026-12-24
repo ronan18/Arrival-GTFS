@@ -127,6 +127,40 @@ public actor GTFSFeedStore {
         try boards.write(to: url(.current))
     }
 
+    /// A schedule that is downloaded but hasn't started yet.
+    public struct Next: Equatable, Sendable {
+        /// When its first day of service starts, at 3am.
+        public let start: Date
+        /// Changes when BART publishes it again.
+        public let version: String
+    }
+
+    /// The schedule after the one in use, if there is one.
+    public func next() -> Next? {
+        guard let next = info(.next), let first = ServiceDay(gtfsDate: next.firstDay) else { return nil }
+        return Next(start: first.noon.addingTimeInterval(-9 * 60 * 60), version: next.version)
+    }
+
+    /// Adds the trains of the next schedule to the one in use, to look further ahead. That takes a while and more memory, so
+    /// only do it when someone needs them.
+    /// - Parameter db: the schedule that was last loaded or updated.
+    /// - Returns: nil if there is no next schedule, or it can't be read.
+    public nonisolated func addingNext(to db: GTFSDB) async -> GTFSDB? {
+        guard let (gtfs, first) = await loadNext() else { return nil }
+        return GTFSDB(db, followedBy: gtfs, from: first)
+    }
+
+    private func loadNext() -> (GTFS, ServiceDay)? {
+        guard let next = info(.next), let first = ServiceDay(gtfsDate: next.firstDay) else { return nil }
+        if let gtfs = try? GTFS(path: url(.next).path), Self.days(calendar: gtfs.calendar ?? [], changes: gtfs.calendarDates ?? []) != nil {
+            return (gtfs, first)
+        }
+        // Damaged since it was saved. Without it, the next check downloads it again
+        try? FileManager.default.removeItem(at: url(.next))
+        nextCheck = .distantPast
+        return nil
+    }
+
     /// What is stored now, or nil before `load()`.
     public func status() -> GTFSFeedStatus? {
         let current = info(.current).flatMap { feed($0, in: .current) } ?? bundled.flatMap { feed($0, in: nil) }

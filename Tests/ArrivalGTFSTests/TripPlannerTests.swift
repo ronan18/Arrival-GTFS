@@ -332,6 +332,71 @@ final class TripPlannerTests: XCTestCase {
         XCTAssertEqual(stale, withoutLive)
     }
 
+    /// Stations close after the last train, so a trip can't wait in one for the first train of the morning.
+    func testNeverChangesTrainsOvernight() async throws {
+        let core = ArrivalGTFSCore(db: db), night = ServiceDay(gtfsDate: "20261115")!
+        for (from, to) in [("DUBL", "MONT"), ("WCRK", "FRMT"), ("OAKL", "PITT"), ("NBRK", "CAST")] {
+            for start in ["23:50:00", "24:20:00", "24:50:00"] {
+                let trips = plan(from, to, night.date(at: start)!)
+                XCTAssertFalse(trips.isEmpty, "\(from) to \(to)")
+                for trip in trips { XCTAssertEqual(Set(trip.map(\.serviceDay)).count, 1, "\(from) to \(to) at \(start)") }
+            }
+            for trip in plan(from, to, night.date(at: "30:30:00")!, backwards: true) { XCTAssertEqual(Set(trip.map(\.serviceDay)).count, 1) }
+        }
+        // Someone on the last train to Bay Fair can't get to San Francisco anymore
+        let last = try XCTUnwrap(plan("DUBL", "BAYF", night.date(at: "24:50:00")!).first)
+        let onward = await core.findPath(aboard: last[0].tripId, on: night.noon, from: "DUBL", to: "MONT")
+        XCTAssertNil(onward)
+    }
+
+    /// Going a stop the other way to get on a train there is pointless if it comes through here anyway.
+    func testWaitsInsteadOfMeetingATrain() {
+        let morning = ServiceDay(gtfsDate: "20261116")!
+        for (from, to) in [("POWL", "RICH"), ("POWL", "DELN"), ("CONC", "WDUB"), ("EMBR", "WARM")] {
+            for start in ["05:28:00", "05:29:01", "08:23:01", "16:57:00", "20:42:00"] {
+                let at = morning.date(at: start)!
+                for trip in plan(from, to, at) + plan(from, to, at, count: 1) {
+                    XCTAssertFalse(trip.dropFirst().contains { $0.startStation == from }, "\(from) to \(to) at \(start)")
+                }
+                let trips = plan(from, to, at)
+                for (a, b) in zip(trips, trips.dropFirst()) where rides(b).count <= rides(a).count { XCTAssertLessThan(a.last!.endTime, b.last!.endTime, "\(from) to \(to) at \(start)") }
+            }
+        }
+    }
+
+    /// The schedule has two stops where a train turns around at SFO.
+    func testTrainsThatTurnAroundLeaveOnce() async throws {
+        let core = ArrivalGTFSCore(db: db), airport = try XCTUnwrap(db.stations.byStopID("SFIA"))
+        var turning = 0
+        for hour in ["06", "10", "15", "20", "22"] {
+            let board = await core.arrivals(for: airport, at: time("\(hour):00:00"))
+            XCTAssertEqual(Set(board.map(\.tripId)).count, board.count)
+            for stop in board {
+                let stops = db.stopTimes.byTripID(stop.tripId)!.filter { $0.stopId == "SFIA" }
+                XCTAssertEqual(stop.id, stops.last?.id)
+                guard stops.count > 1, let end = db.stopTimes.lastStop(ofTrip: stop.tripId) else { continue }
+                turning += 1
+                let path = await core.findPath(aboard: stop.tripId, on: Self.day.noon, from: "SFIA", to: end.stopId)
+                XCTAssertEqual(path?.first?.startStopTimeId, stop.id)
+            }
+            for to in ["MLBR", "POWL"] {
+                for trip in plan("SFIA", to, time("\(hour):00:00")) + plan("SFIA", to, time("\(hour):00:00"), backwards: true) { XCTAssertNotEqual(trip[0].endStation, "SFIA") }
+            }
+        }
+        XCTAssertGreaterThan(turning, 5)
+    }
+
+    /// Not back at the stations it has already been to.
+    func testNextStationCanBeSkipped() async throws {
+        let core = ArrivalGTFSCore(db: db)
+        let ride = try XCTUnwrap(plan("ANTC", "DALY", time("10:00:00")).first)
+        let next = try XCTUnwrap(ride.first { $0.endStation == "WOAK" })
+        let live = RealtimeUpdates(day: Self.day.noon, skippedStops: [next.endStopTimeId])
+        let found = await core.findPath(aboard: next.tripId, on: Self.day.noon, from: "ANTC", next: "WOAK", to: "BERY", realtime: live)
+        let first = rides(try XCTUnwrap(found))[0]
+        XCTAssertGreaterThan(first.last!.endTime, next.endTime)
+    }
+
     func testDaysCoverLateTrainsAndClockChanges() {
         func days(_ from: String, hours: Double) -> [String] {
             let start = ServiceDay(gtfsDate: from)!.noon
