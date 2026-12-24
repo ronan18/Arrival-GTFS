@@ -36,14 +36,19 @@ public struct BARTTracks: Sendable {
         }
     }
     private var stretches: [String: Stretch] = [:]
+    /// Where the stations are.
+    public private(set) var places: [String: LivePlace] = [:]
 
     public static let shared = BARTTracks()
     private init() {
         struct Map: Decodable {
             struct Track: Decodable { let from: String, to: String, path: [[Double]] }
+            struct Station: Decodable { let at: [Double] }
             let tracks: [Track]
+            let stations: [String: Station]
         }
         guard let map = try? JSONDecoder().decode(Map.self, from: Data(Self.json.utf8)) else { return }
+        places = map.stations.mapValues { LivePlace(latitude: $0.at[0], longitude: $0.at[1]) }
         for track in map.tracks where track.path.count > 1 {
             let path = track.path.map { LivePlace(latitude: $0[0], longitude: $0[1]) }
             stretches["\(track.from)-\(track.to)"] = Stretch(from: track.from, to: track.to, path: path)

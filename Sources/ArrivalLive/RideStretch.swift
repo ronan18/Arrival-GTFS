@@ -24,7 +24,7 @@ public struct RideStretch: Codable, Equatable, Sendable {
     public var places: [(time: Int, along: Int)] {
         stride(from: 0, to: points.count - 1, by: 2).map { (start + points[$0], points[$0 + 1]) }
     }
-    /// Whether it went far enough, and as fast as only a train does.
+    /// Whether it went far enough, and as fast as only a train does. It can have stood still on the way for any time.
     public func isTrain(length: Double) -> Bool {
         let places = places
         guard points.count % 2 == 0, (5...Self.limit).contains(places.count), let first = places.first, let last = places.last,
@@ -32,7 +32,11 @@ public struct RideStretch: Codable, Equatable, Sendable {
               first.along >= 0, Double(last.along) <= length + 1, Double(last.along - first.along) >= length / 2,
               let leaves = places.last(where: { $0.along <= first.along + 30 }), let arrives = places.first(where: { $0.along >= last.along - 30 }),
               arrives.time > leaves.time else { return false }
-        return (5...45).contains(Double(arrives.along - leaves.along) / Double(arrives.time - leaves.time))
+        guard Double(arrives.along - leaves.along) / Double(arrives.time - leaves.time) <= 45 else { return false }
+        return places.indices.contains { start in
+            guard let end = places[start...].first(where: { $0.time - places[start].time >= 10 }) else { return false }
+            return Double(end.along - places[start].along) / Double(end.time - places[start].time) >= 8
+        }
     }
     /// When the train started to move, if it was seen standing at the first station.
     public var departed: Int? {

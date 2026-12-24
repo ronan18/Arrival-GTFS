@@ -18,14 +18,17 @@ public struct LivePlace: Codable, Hashable, Sendable {
     }
 }
 
-/// Where a phone was. This never leaves it.
+/// Where a phone was. This never leaves it. See `RideReport` and `RideStretch` for what can.
 public struct LiveSpot: Sendable {
     public let place: LivePlace
     /// In meters.
     public let accuracy: Double
     /// A Unix time.
     public let time: Int
-    public init(place: LivePlace, accuracy: Double, time: Int) {
+    /// In m/s. Nil if the phone doesn't know.
+    public let speed: Double?
+    public init(place: LivePlace, accuracy: Double, time: Int, speed: Double? = nil) {
+        self.speed = speed
         self.place = place
         self.accuracy = accuracy
         self.time = time

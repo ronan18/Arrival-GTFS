@@ -73,7 +73,9 @@ public struct LiveCorrections: Codable, Equatable, Sendable {
     public var time: Int
     /// By trip, such as "1965520", and then by station.
     public var trains: [String: [String: Int]]
-    public init(time: Int, trains: [String: [String: Int]]) { (self.time, self.trains) = (time, trains) }
+    /// What to add on top of that by the phones on a train, by trip. Nil from an older server, or when this kind of app doesn't use it.
+    public var rides: [String: RideShift]?
+    public init(time: Int, trains: [String: [String: Int]], rides: [String: RideShift]? = nil) { (self.time, self.trains, self.rides) = (time, trains, rides) }
 }
 
 extension PredictionCorrection {
@@ -87,16 +89,22 @@ public struct CorrectedTrain {
     private let correction: PredictionCorrection
     private let line: String?
     private let own: [String: Int]
+    private let ride: [String: Int]
     /// The latest time so far, as BART gave it and as it's shown.
     private var last: (given: Int, shown: Int)?
 
-    /// - Parameter own: its numbers from `LiveCorrections`, by station.
-    public init(_ correction: PredictionCorrection, line: String?, own: [String: Int]? = nil) { (self.correction, self.line, self.own) = (correction, line, own ?? [:]) }
+    /// - Parameters:
+    ///   - own: its numbers from `LiveCorrections`, by station.
+    ///   - ride: what the phones on it say, on top of that. Can be less than 0, and also counts right before the train is there.
+    public init(_ correction: PredictionCorrection, line: String?, own: [String: Int]? = nil, ride: RideShift? = nil) {
+        (self.correction, self.line, self.own, self.ride) = (correction, line, own ?? [:], ride?.stops ?? [:])
+    }
 
-    /// What to add to the next time, in seconds. Never over `PredictionCorrection.mostForTrain`.
+    /// What to add to the next time, in seconds. Never over `PredictionCorrection.mostForTrain`, without `ride`.
     /// - Parameter ahead: how long that time is after BART said it, in seconds.
     public mutating func seconds(ahead: Int, station: String?) -> Int {
         var added = station.flatMap { own[$0] }.map { PredictionCorrection.own($0, ahead: ahead) } ?? correction.seconds(ahead: ahead, line: line, station: station)
+        if let shift = station.flatMap({ ride[$0] }) { added = max(added + shift, min(-ahead, 0)) }
         // Times that BART itself has out of order stay that way
         if let last, ahead >= last.given { added = min(max(added, last.shown - ahead), max(added, PredictionCorrection.mostForTrain)) }
         if ahead >= last?.given ?? .min { last = (ahead, ahead + added) }

@@ -187,10 +187,13 @@ extension LiveTripPlan {
     public func visits(leg index: Int, train: LiveTrain?, at now: Int) -> [Visit] { legs[index].visits(train: train, at: now) }
 
     /// What is known about each train, with the stops it has left by now marked, so that it doesn't go back to them.
-    public func remembering(_ trains: [LiveTrain?], at now: Int) -> [LiveTrain?] {
-        zip(legs, trains).map { leg, train in
-            guard var train else { return nil }
-            for (stop, visit) in zip(leg.stops, leg.visits(train: train, at: now)) where visit.hasLeft { train.stops[stop.station]?.hasLeft = true }
+    /// - Parameter shown: the same trains by where someone's phone is, if that's known. A train that is held hasn't left just because it should have.
+    public func remembering(_ trains: [LiveTrain?], shown: [LiveTrain?]? = nil, at now: Int) -> [LiveTrain?] {
+        legs.indices.map { index in
+            let leg = legs[index]
+            guard trains.indices.contains(index), var train = trains[index] else { return nil }
+            let seen = shown.flatMap { $0.indices.contains(index) ? $0[index] : nil } ?? train
+            for (stop, visit) in zip(leg.stops, leg.visits(train: seen, at: now)) where visit.hasLeft { train.stops[stop.station]?.hasLeft = true }
             return train
         }
     }
