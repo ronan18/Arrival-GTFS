@@ -58,9 +58,21 @@ public struct RideDay: Codable, Equatable, Sendable {
     /// How many stretches between two stations phones saw, and of how many trains.
     public var stretches = 0, trains = 0
     public var above = Own(), tunnels = Own()
-    /// For everyone, by the reports of phones on a train.
-    public var shared = Tally()
+    /// For everyone else, by the reports of phones on a train: what someone waiting at any of its next stops would have seen, for each of `ahead`.
+    /// Only where it changes something.
+    public var waiting = ahead.map { _ in Tally() }
+    /// How long before the train gets there, in seconds.
+    public static let ahead = [60, 180, 300, 600]
+    public var shared: Tally { waiting.reduce(.init()) { $0 + $1 } }
     public init(day: String) { self.day = day }
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        day = try values.decode(String.self, forKey: .day)
+        (stretches, trains) = (try values.decode(Int.self, forKey: .stretches), try values.decode(Int.self, forKey: .trains))
+        (above, tunnels) = (try values.decode(Own.self, forKey: .above), try values.decode(Own.self, forKey: .tunnels))
+        // The first days only had it for the next stop, which says nothing about people further away
+        if let known = try values.decodeIfPresent([Tally].self, forKey: .waiting), known.count == Self.ahead.count { waiting = known }
+    }
 }
 
 /// Whether that is good enough for the App Store.
@@ -71,6 +83,8 @@ public struct RideReview: Equatable, Sendable {
     public static let own = 0.1, shared = 0.03
 
     public let above: RideDay.Own, tunnels: RideDay.Own, shared: RideDay.Tally
+    /// `shared` for each of `RideDay.ahead`.
+    public let waiting: [RideDay.Tally]
     public let ownPasses: Bool, sharedPasses: Bool
 
     public init(_ days: [RideDay]) {
@@ -78,11 +92,14 @@ public struct RideReview: Equatable, Sendable {
         above = days.reduce(.init()) { $0 + $1.above }
         tunnels = days.reduce(.init()) { $0 + $1.tunnels }
         shared = days.reduce(.init()) { $0 + $1.shared }
+        waiting = RideDay.ahead.indices.map { index in days.reduce(.init()) { $0 + ($1.waiting.indices.contains(index) ? $1.waiting[index] : .init()) } }
         ownPasses = days.count { $0.above.times.count + $0.tunnels.times.count > 0 } >= Self.days && [above, tunnels].allSatisfy {
             $0.alerts.count >= Self.enough / 2 && $0.times.gain >= Self.own && $0.alerts.ownGood > $0.alerts.baseGood && $0.alerts.ownLate <= $0.alerts.baseLate
         }
         let used = days.filter { $0.shared.count > 0 }
         sharedPasses = used.count >= Self.days && shared.count >= Self.enough && shared.gain >= Self.shared
+            // Closer to the train can't make up for being worse further away
+            && waiting.allSatisfy { $0.gain >= 0 }
             && used.count { $0.shared.gain > 0 } * 3 >= used.count * 2 && Double(shared.early) <= Double(shared.count) * PredictionReview.earliest
     }
 }

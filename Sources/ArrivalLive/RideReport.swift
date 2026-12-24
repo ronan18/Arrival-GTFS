@@ -85,12 +85,9 @@ public struct RideScore: Codable, Equatable, Sendable {
     /// When the app would have said that it's time to get off here.
     public let alertBase: Int?
     public let alertOwn: Int?
-    /// Whether the times without this phone's location already had other phones' in them. Then it can't tell what the location is good for.
-    public let isShared: Bool?
     /// How far ahead to look, in seconds.
     public static let ahead = [180, 120, 60]
-    public init(id: UUID = UUID(), trip: String, day: String, station: String, looks: [Look], alertBase: Int?, alertOwn: Int?, isShared: Bool? = nil) {
-        self.isShared = isShared
+    public init(id: UUID = UUID(), trip: String, day: String, station: String, looks: [Look], alertBase: Int?, alertOwn: Int?) {
         (self.id, self.trip, self.day, self.station) = (id, trip, day, station)
         (self.looks, self.alertBase, self.alertOwn) = (looks, alertBase, alertOwn)
     }
@@ -100,7 +97,7 @@ public struct RideScore: Codable, Equatable, Sendable {
 public struct RideScorer: Sendable {
     private struct Stop: Sendable {
         var looks: [Int: RideScore.Look] = [:]
-        var alertBase: Int?, alertOwn: Int?, isShared = false
+        var alertBase: Int?, alertOwn: Int?
         /// Whether there was a location to go by at any time. Without one there's nothing to compare.
         var isLocated = false
         /// When it would say so, for a trip that is over just before.
@@ -112,16 +109,15 @@ public struct RideScorer: Sendable {
 
     /// Call every few seconds while riding.
     /// - Parameters:
+    ///   - base: without any phone, also not other people's. Or it can't tell what the location is good for.
     ///   - own: with the location, or the same as `base` when there is nothing to go by.
     ///   - isGood: whether there is a good location right now.
     ///   - isLocated: whether `own` goes by a location at all, also by one from before.
-    ///   - isShared: whether `base` has what other phones say in it.
     /// - Returns: what is finished, for stops that the train has left.
-    public mutating func look(base: [LiveTripPlan.Visit], own: [LiveTripPlan.Visit], isGood: Bool, isLocated: Bool, isShared: Bool = false, at now: Int) -> [RideScore] {
+    public mutating func look(base: [LiveTripPlan.Visit], own: [LiveTripPlan.Visit], isGood: Bool, isLocated: Bool, at now: Int) -> [RideScore] {
         guard base.count == leg.stops.count, own.count == base.count else { return [] }
         for index in Set([base, own].compactMap { visits in visits.indices.dropFirst().first { !visits[$0].hasLeft } }) where !base[index].isSkipped {
             var stop = stops[index] ?? Stop()
-            if isShared { stop.isShared = true }
             if isLocated { stop.isLocated = true }
             for ahead in RideScore.ahead where stop.looks[ahead] == nil && min(base[index].arrives, own[index].arrives) - now <= ahead {
                 // Only what was seen coming
@@ -143,7 +139,7 @@ public struct RideScorer: Sendable {
         for index in done.keys { stops[index] = nil }
         return done.sorted { $0.key < $1.key }.filter { !$0.value.looks.isEmpty && $0.value.isLocated }.map { index, stop in
             RideScore(trip: leg.trip, day: leg.day, station: leg.stops[index].station,
-                      looks: RideScore.ahead.compactMap { stop.looks[$0] }, alertBase: stop.alertBase ?? stop.plannedBase, alertOwn: stop.alertOwn ?? stop.plannedOwn, isShared: stop.isShared ? true : nil)
+                      looks: RideScore.ahead.compactMap { stop.looks[$0] }, alertBase: stop.alertBase ?? stop.plannedBase, alertOwn: stop.alertOwn ?? stop.plannedOwn)
         }
     }
 }
