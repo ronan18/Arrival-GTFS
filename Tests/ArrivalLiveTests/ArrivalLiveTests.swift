@@ -23,7 +23,11 @@ final class ArrivalLiveTests: XCTestCase {
         XCTAssertEqual(status.phase, .riding)
         XCTAssertEqual(status.nextStop, "B")
         XCTAssertEqual(status.stopsLeft, 2)
+        XCTAssertEqual(status.between, [1300])
+        XCTAssertEqual(status.passed, 0)
         status = plan.status(trains: [], at: 1400)
+        XCTAssertEqual(status.between, [1300])
+        XCTAssertEqual(status.passed, 1)
         XCTAssertEqual(status.nextStop, "C")
         XCTAssertEqual(status.stopsLeft, 1)
         status = plan.status(trains: [], at: 1700)
@@ -36,6 +40,24 @@ final class ArrivalLiveTests: XCTestCase {
         XCTAssertEqual(plan.status(trains: [], at: 2230).phase, .arrived)
     }
 
+    func testTimedTrainsMayWait() {
+        func late(_ seconds: Int) -> LiveTrain { LiveTrain(stops: ["C": .init(arrives: 1920 + seconds, departs: 1940 + seconds, isLive: true)]) }
+        var legs = plan().legs
+        // Only the trains that are scheduled to meet do
+        XCTAssertEqual(plan().status(trains: [late(60)], at: 1500).problem, .missed)
+        legs[1].isTimed = true
+        let timed = LiveTripPlan(legs: legs)!
+        let status = timed.status(trains: [late(60)], at: 1500)
+        XCTAssertNil(status.problem)
+        XCTAssertEqual(status.connection?.mayWait, true)
+        XCTAssertEqual(timed.status(trains: [late(-300)], at: 1500).connection?.mayWait, nil)
+        // Not for long, and not once it has left
+        XCTAssertEqual(timed.status(trains: [late(181)], at: 1500).problem, .missed)
+        XCTAssertEqual(timed.status(trains: [late(60)], at: 1930).problem, .missed)
+        // Someone who is on it didn't miss it
+        XCTAssertNil(timed.boarding(1).status(trains: [late(181)], at: 2150).problem)
+    }
+
     func testDelaysCarryOnAndTrainsWaitToLeave() {
         let plan = plan()
         let late = LiveTrain(stops: ["A": .init(arrives: 1120, departs: 1140, isLive: true, platform: "2")])
@@ -44,6 +66,8 @@ final class ArrivalLiveTests: XCTestCase {
         XCTAssertEqual(status.departs, 1140)
         XCTAssertEqual(status.arrives, 1720)
         XCTAssertEqual(status.late, 120)
+        // The second train is on time
+        XCTAssertEqual(status.finishesLate, 0)
         XCTAssertEqual(status.platform, "2")
         XCTAssertTrue(status.isLive)
         // Still listed a little after it was due, so it is still there
@@ -85,13 +109,58 @@ final class ArrivalLiveTests: XCTestCase {
             status(900, [LiveTrain(stops: ["A": .init(arrives: 1000 + seconds, departs: 1020 + seconds, isLive: true, platform: platform)])])
         }
         XCTAssertNil(plan.notice(from: late(0), to: late(200)))
-        XCTAssertEqual(plan.notice(from: late(200), to: late(300))?.title, "Your train is 5 min late")
-        XCTAssertNil(plan.notice(from: late(300), to: late(310)))
         XCTAssertEqual(plan.notice(from: late(0), to: late(0, platform: "2"))?.title, "Platform change")
         XCTAssertEqual(plan.notice(from: late(0), to: late(400))?.title, "You may miss your next train")
         XCTAssertEqual(late(10).change(from: late(0)), .none)
         XCTAssertEqual(late(40).change(from: late(0)), .small)
         XCTAssertEqual(status(1100).change(from: status(900)), .big)
+    }
+
+    private func late(_ station: String, _ at: Int, by late: Int) -> LiveTrain {
+        LiveTrain(stops: [station: .init(arrives: at + late, departs: at + 20 + late, isLive: true)])
+    }
+    func testDelays() {
+        // Antioch trains wait, so a late one doesn't make the change impossible
+        let plan = plan(isConnector: true)
+        var watch = LiveDelayWatch()
+        func look(_ trains: [LiveTrain?], at now: Int = 900, every minutes: Int = 10) -> LiveNotice? {
+            let delays = plan.delays(trains: trains, at: now)
+            watch.meet(delays)
+            guard let news = watch.news(in: delays, every: minutes) else { return nil }
+            watch.said(news)
+            return news.notice
+        }
+        // Someone who starts a trip with a late train knows that
+        XCTAssertNil(look([late("A", 1000, by: 240)]))
+        XCTAssertNil(look([late("A", 1000, by: 599)]))
+        XCTAssertNil(look([late("A", 1000, by: 900)], every: 0))
+        let first = look([late("A", 1000, by: 600)])
+        XCTAssertEqual(first?.title, "Your train is 10 min late")
+        XCTAssertEqual(first?.body, "The SFO Airport train now leaves A at 4:27 PM.")
+        XCTAssertEqual(first?.isDelay, true)
+        // Going back and forth isn't news, and getting even later is
+        XCTAssertNil(look([late("A", 1000, by: 300)]))
+        XCTAssertNil(look([late("A", 1000, by: 660)]))
+        XCTAssertEqual(look([late("A", 1000, by: 1200)])?.title, "Your train is 20 min late")
+        // The next train is another one
+        let next = look([late("A", 1000, by: 1200), late("C", 1900, by: 720)])
+        XCTAssertEqual(next?.title, "Your next train is 12 min late")
+        XCTAssertEqual(next?.body, "The Richmond train now leaves C at 4:44 PM.")
+    }
+    func testDelaysOnTheWay() {
+        let plan = plan(isConnector: true)
+        var watch = LiveDelayWatch()
+        watch.meet(plan.delays(trains: [], at: 1100))
+        let delays = plan.delays(trains: [late("C", 1600, by: 360)], at: 1100)
+        XCTAssertNil(watch.news(in: delays, every: 10))
+        XCTAssertEqual(watch.news(in: delays, every: 5)?.notice.title, "Your train is 6 min late")
+        XCTAssertEqual(watch.news(in: delays, every: 5)?.notice.body, "You should get to C at 4:32 PM.")
+        // That someone misses their next train is said instead
+        XCTAssertEqual(self.plan().delays(trains: [late("C", 1600, by: 700)], at: 1100), [])
+        XCTAssertEqual(plan.delays(trains: [], at: 2230), [])
+    }
+    func testTimes() {
+        XCTAssertEqual([0, 8, 20, 23].map { LiveTripPlan.time(1_798_012_800 - 1_798_012_800 % 86400 + $0 * 3600 + 300) }, ["4:05 PM", "12:05 AM", "12:05 PM", "3:05 PM"])
     }
 
     func testStationChanges() {

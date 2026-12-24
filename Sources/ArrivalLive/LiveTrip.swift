@@ -37,6 +37,8 @@ public struct LiveTripPlan: Codable, Hashable, Sendable {
         public let stops: [Stop]
         /// Whether someone is known to be on this train, instead of that only being likely because it has left.
         public var isBoarded: Bool?
+        /// Whether BART schedules this train to meet the one before it. The operator often waits when that one is a little late.
+        public var isTimed: Bool?
 
         public init(trip: String, day: String, destination: String, color: String?, isConnector: Bool = false, stops: [Stop]) {
             self.trip = trip
@@ -102,10 +104,17 @@ public struct LiveTripStatus: Codable, Hashable, Sendable {
     public var finishes: Int
     /// How many seconds late the train is where it matters next.
     public var late: Int
+    /// How many seconds late the whole trip is over. Nil from a server that is older than this.
+    public var finishesLate: Int?
     /// The next stop while riding.
     public var nextStop: String?
     /// Counting the one to get off at.
     public var stopsLeft: Int
+    /// While riding, when the train is at each stop between where someone gets on and off. Nil from a server that is older than
+    /// this.
+    public var between: [Int]?
+    /// How many of those it has passed.
+    public var passed: Int { max(0, (between?.count ?? 0) - max(0, stopsLeft - 1)) }
     /// Where the train to wait for leaves from.
     public var platform: String?
     public var problem: Problem?
@@ -138,6 +147,8 @@ public struct LiveTripStatus: Codable, Hashable, Sendable {
         public let isSamePlatform: Bool?
         /// Whether there may not be enough time. Never for the Antioch trains, because those wait for each other.
         public let isTight: Bool
+        /// Whether the next train should leave before the one before gets in, but may wait because they're scheduled to meet.
+        public var mayWait: Bool?
 
         /// For example "same platform" or "platform 2".
         public var place: String? { isSamePlatform == true ? "same platform" : platform.map { "platform \($0)" } }
@@ -215,9 +226,11 @@ extension LiveTripPlan {
         let from = train(index)?.stops[before.to.station]?.platform ?? before.to.platform
         let platform = train(index + 1)?.stops[next.from.station]?.platform ?? next.from.platform
         let isSame = from.flatMap { from in platform.map { $0 == from } }
-        let arrives = visits(leg: index, train: train(index), at: now).last!.arrives, departs = visits(leg: index + 1, train: train(index + 1), at: now)[0].departs
+        let arrives = visits(leg: index, train: train(index), at: now).last!.arrives, leaving = visits(leg: index + 1, train: train(index + 1), at: now)[0]
+        let departs = leaving.departs
         return .init(destination: next.destination, arrives: arrives, departs: departs, platform: platform, isSamePlatform: isSame,
-                     isTight: !next.isConnector && departs - arrives < (isSame == true ? 60 : 120))
+                     isTight: !next.isConnector && departs - arrives < (isSame == true ? 60 : 120),
+                     mayWait: arrives > departs && next.mayWait(for: arrives - departs, hasLeft: leaving.hasLeft) ? true : nil)
     }
 
     private func progress(trains: [LiveTrain?], at now: Int) -> LiveTripStatus {
@@ -230,17 +243,21 @@ extension LiveTripPlan {
         }
         guard let current = legs.indices.first(where: { !isOver($0) }) else {
             let last = visits[visits.count - 1]
-            return LiveTripStatus(phase: .arrived, leg: legs.count - 1, departs: last[0].departs, arrives: finishes, finishes: finishes,
-                                  late: finishes - to.arrives)
+            var status = LiveTripStatus(phase: .arrived, leg: legs.count - 1, departs: last[0].departs, arrives: finishes, finishes: finishes,
+                                        late: finishes - to.arrives)
+            status.finishesLate = finishes - to.arrives
+            return status
         }
         let leg = legs[current], stops = visits[current]
         // Someone can say they're on it while it is still at the platform
         let isRiding = stops[0].hasLeft || leg.isBoarded == true
         var status = LiveTripStatus(phase: isRiding ? .riding : current == 0 ? .waiting : .changing, leg: current,
                                     departs: stops[0].departs, arrives: stops.last!.arrives, finishes: finishes)
+        status.finishesLate = finishes - to.arrives
         if isRiding {
             let next = stops.indices.dropFirst().first { !stops[$0].hasLeft && !stops[$0].isSkipped } ?? stops.count - 1
             status.nextStop = leg.stops[next].name
+            status.between = stops.dropFirst().dropLast().filter { !$0.isSkipped }.map(\.arrives)
             status.stopsLeft = stops[next...].filter { !$0.isSkipped }.count
             status.late = stops.last!.arrives - leg.to.arrives
             status.isLive = stops[next...].contains(where: \.isLive)
@@ -259,14 +276,23 @@ extension LiveTripPlan {
             let isOnBoard = index == current && isRiding
             if !isOnBoard, trains.indices.contains(index), trains[index]?.isCanceled == true { return .canceled }
             if (!isOnBoard && visits[index][0].isSkipped) || visits[index].last!.isSkipped { return .skipped }
-            // The Antioch trains wait for each other
-            if index > 0, !legs[index].isConnector, visits[index - 1].last!.arrives > visits[index][0].departs { return .missed }
+            // The Antioch trains wait for each other. Nobody misses a train they are on
+            guard index > 0, !legs[index].isConnector, !(isOnBoard && legs[index].isBoarded == true) else { continue }
+            let short = visits[index - 1].last!.arrives - visits[index][0].departs
+            // A train that waited can have left later than BART expected. Whether someone is on it is asked anyway
+            if short > 0, !legs[index].mayWait(for: short, hasLeft: visits[index][0].hasLeft && !isOnBoard) { return .missed }
         }
         return nil
     }
 }
 
 extension LiveTripPlan.Leg {
+    /// How late the train before can be for this one to still wait. BART doesn't say how long it does, so this is a guess. If it
+    /// leaves after all, there is another way to find then.
+    static let waitsFor = 3 * 60
+    /// Whether this train may wait for one that gets in after this should leave.
+    func mayWait(for seconds: Int, hasLeft: Bool) -> Bool { isTimed == true && !hasLeft && seconds <= Self.waitsFor }
+
     /// When the train is expected at each stop. A delay lasts until BART says otherwise.
     public func visits(train: LiveTrain?, at now: Int) -> [LiveTripPlan.Visit] {
         let known = stops.map { train?.stops[$0.station] }
@@ -300,7 +326,10 @@ public struct LiveNotice: Hashable, Sendable {
     public let body: String
     /// Whether this says to get off next. That is soon over, unlike the rest.
     public let isNextStop: Bool
-    public init(title: String, body: String, isNextStop: Bool = false) {
+    /// Whether this says that a train is late.
+    public let isDelay: Bool
+    public init(title: String, body: String, isNextStop: Bool = false, isDelay: Bool = false) {
+        self.isDelay = isDelay
         self.title = title
         self.body = body
         self.isNextStop = isNextStop
@@ -319,10 +348,11 @@ extension LiveTripPlan {
             } else if let platform = connection?.platform {
                 body += " on platform \(platform)"
             }
+            if connection?.mayWait == true { body += ". Go quickly, it may wait for you" }
         }
         return LiveNotice(title: "Next stop: \(legs[index].to.name)", body: body, isNextStop: true)
     }
-    /// What to tell someone about when the trip changes, if anything.
+    /// What to tell someone about when the trip changes, if anything. For delays, see `LiveDelayWatch`.
     public func notice(from old: LiveTripStatus, to new: LiveTripStatus) -> LiveNotice? {
         let leg = legs[new.leg]
         if let problem = new.problem, problem != old.problem {
@@ -344,10 +374,6 @@ extension LiveTripPlan {
             guard old.leg == new.leg, old.phase == new.phase, old.trip == nil || old.trip == new.trip else { return nil }
             if let platform = new.platform, let before = old.platform, platform != before {
                 return LiveNotice(title: "Platform change", body: "The \(leg.destination) train now leaves from platform \(platform).")
-            }
-            // Once for every few minutes it slips, not for every change
-            if new.late / 300 > max(0, old.late) / 300 {
-                return LiveNotice(title: "Your train is \(new.late / 60) min late", body: "The \(leg.destination) train from \(leg.from.name).")
             }
             return nil
         }

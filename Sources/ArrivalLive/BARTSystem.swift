@@ -156,13 +156,62 @@ public struct SystemCounts: Codable, Equatable, Sendable {
         public var averageOff: Double { count == 0 ? 0 : Double(off) / Double(count) }
         public func share(_ value: KeyPath<Self, Int>) -> Double { count == 0 ? 0 : Double(self[keyPath: value]) / Double(count) }
     }
+    /// When trains really left next to a time that someone could see for it.
+    public struct Departures: Codable, Equatable, Sendable {
+        public var count = 0
+        /// Without a sign, in seconds.
+        public var off = 0
+        public var withinMinute = 0
+        /// Left over 30 and over 60 seconds before that time, which is how people miss it.
+        public var sooner30 = 0
+        public var sooner60 = 0
+        public init() {}
+        /// - Parameter error: positive when the train left later than shown.
+        public mutating func add(_ error: Int) {
+            count += 1
+            off += abs(error)
+            if abs(error) <= 60 { withinMinute += 1 }
+            if error < -30 { sooner30 += 1 }
+            if error < -60 { sooner60 += 1 }
+        }
+        public static func += (a: inout Self, b: Self) {
+            a.count += b.count; a.off += b.off; a.withinMinute += b.withinMinute; a.sooner30 += b.sooner30; a.sooner60 += b.sooner60
+        }
+        public var averageOff: Double { count == 0 ? 0 : Double(off) / Double(count) }
+        public func share(_ value: KeyPath<Self, Int>) -> Double { count == 0 ? 0 : Double(self[keyPath: value]) / Double(count) }
+    }
+    /// BART's times next to the ones Arrival makes of them, for the same trains at the same moments.
+    public struct Comparison: Codable, Equatable, Sendable {
+        public var bart = Departures()
+        public var arrival = Departures()
+        public init() {}
+        public static func += (a: inout Self, b: Self) { a.bart += b.bart; a.arrival += b.arrival }
+        /// How much smaller Arrival's average error is, as a share of BART's. Under 0 when it's larger.
+        public var gain: Double { bart.off == 0 ? (arrival.off == 0 ? 0 : -1) : 1 - arrival.averageOff / bart.averageOff }
+    }
     public var delays = Delays()
+    /// By from how many minutes ahead it was (`PredictionCorrection.minutes`). Nil for days and servers from before this was counted.
+    public var comparisons: [String: Comparison]?
+    /// - Parameters: how much later the train left than each said, in seconds.
+    public mutating func compare(ahead minutes: Int, bart: Int, arrival: Int) {
+        var all = comparisons ?? [:]
+        comparisons = nil
+        all[String(minutes), default: .init()].bart.add(bart)
+        all[String(minutes)]!.arrival.add(arrival)
+        comparisons = all
+    }
+    /// All of `comparisons` where something was added. Under 2 minutes ahead both are always the same. Nil when there are none.
+    public var compared: Comparison? {
+        let sum = (comparisons ?? [:]).filter { $0.key != "0" }.values.reduce(into: Comparison()) { $0 += $1 }
+        return sum.bart.count == 0 ? nil : sum
+    }
     /// By how many minutes ahead of the arrival the prediction was made.
     public var predictions: [String: Predictions] = [:]
     public init() {}
     public static func += (a: inout Self, b: Self) {
         a.delays += b.delays
         for (minutes, counts) in b.predictions { a.predictions[minutes, default: .init()] += counts }
+        if let more = b.comparisons { a.comparisons = (a.comparisons ?? [:]).merging(more) { var sum = $0; sum += $1; return sum } }
     }
 }
 
@@ -176,8 +225,10 @@ public struct SystemHistory: Codable, Equatable, Sendable {
         public let canceled: Int
         /// Scheduled but never in the feed. Nothing when the recording has gaps, because then nobody knows.
         public let missing: Int?
-        public init(day: String, delays: SystemCounts.Delays, trains: Int, canceled: Int, missing: Int?) {
-            (self.day, self.delays, self.trains, self.canceled, self.missing) = (day, delays, trains, canceled, missing)
+        /// BART's times next to Arrival's. Nil for days and servers from before this was counted.
+        public let compared: SystemCounts.Comparison?
+        public init(day: String, delays: SystemCounts.Delays, trains: Int, canceled: Int, missing: Int?, compared: SystemCounts.Comparison? = nil) {
+            (self.day, self.delays, self.trains, self.canceled, self.missing, self.compared) = (day, delays, trains, canceled, missing, compared)
         }
     }
     public var days: [Day] = []

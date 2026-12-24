@@ -17,24 +17,32 @@ public struct LiveRequest: Codable, Hashable, Sendable {
         /// How `trains` names a train. The day of service is as GTFS writes it, such as "20261225".
         public static func train(_ trip: String, on day: String) -> String { "\(day)_\(trip)" }
     }
-    /// Where Apple delivers updates to this one Live Activity.
+    /// Where Apple delivers updates to this one Live Activity. Empty for a trip without one, which then only gets the
+    /// notifications that `delays` has a token for.
     public var token: String
     /// Whether the app came from Xcode, which Apple has a separate push server for.
     public var isDevelopment: Bool
+    /// Nil from an app that is older than this. Those don't add anything to BART's times themselves.
+    public var channel: UsageChannel?
     public var trip: LiveTripPlan?
     public var station: Station?
     /// Whether the phone says itself when the next stop is the one to get off at. Then the Live Activity only has to change.
     public var isAlertedByApp: Bool?
+    /// How to say that a train on the trip is late. Nil from an app that is older than this.
+    public var delays: LiveDelayAlerts?
 
-    public init(token: String, isDevelopment: Bool, trip: LiveTripPlan, isAlertedByApp: Bool? = nil) {
+    public init(token: String, isDevelopment: Bool, channel: UsageChannel? = nil, trip: LiveTripPlan, isAlertedByApp: Bool? = nil, delays: LiveDelayAlerts? = nil) {
+        self.delays = delays
         self.isAlertedByApp = isAlertedByApp
         self.token = token
         self.isDevelopment = isDevelopment
+        self.channel = channel
         self.trip = trip
     }
-    public init(token: String, isDevelopment: Bool, station: Station) {
+    public init(token: String, isDevelopment: Bool, channel: UsageChannel? = nil, station: Station) {
         self.token = token
         self.isDevelopment = isDevelopment
+        self.channel = channel
         self.station = station
     }
 }
