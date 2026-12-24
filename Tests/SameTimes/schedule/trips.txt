@@ -1,0 +1,1022 @@
+route_id,service_id,trip_id,trip_headsign,direction_id,block_id,shape_id,trip_load_information,wheelchair_accessible,bikes_allowed
+5,2026_08_10-DX-MVS-Weekday-015,1965527,OAK Airport / SF / Daly City,1,,005B_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965577,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965530,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965575,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965529,OAK Airport / SF / Daly City,1,,005B_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965578,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965486,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965531,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965487,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965576,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965488,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965532,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965489,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965533,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965490,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965534,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965491,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965535,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965492,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965536,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965493,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965537,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965494,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965538,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965495,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965539,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965496,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965540,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965497,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965541,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965498,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965542,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965499,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965543,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965500,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965544,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965501,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965545,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965502,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965546,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965503,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965547,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965504,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965548,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965505,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965549,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965506,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965550,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965507,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965551,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965508,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965552,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965509,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965553,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965510,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965554,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965511,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965555,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965512,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965556,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965513,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965557,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965514,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965558,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965515,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965559,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965516,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965560,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965517,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965561,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965518,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965562,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965519,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965563,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965520,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965564,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965521,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965565,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965522,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965566,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965523,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965567,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965524,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965568,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965525,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965569,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965526,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965570,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+5,2026_08_10-DX-MVS-Weekday-015,1965528,OAK Airport / SF / Daly City,1,,005A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965571,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965572,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965573,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+6,2026_08_10-DX-MVS-Weekday-015,1965574,SF / OAK Airport / Berryessa,0,,006A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965424,OAK Airport / Richmond,0,,003A_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965485,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965369,OAK Airport / Richmond,0,,003B_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965483,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965370,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965426,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965367,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965427,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965368,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965428,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965366,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965429,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965371,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965430,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965372,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965431,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965373,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965432,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965374,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965433,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965375,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965434,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965376,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965435,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965377,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965436,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965378,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965437,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965379,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965438,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965380,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965439,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965381,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965440,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965382,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965441,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965383,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965442,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965384,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965443,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965385,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965445,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965386,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965446,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965387,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965447,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965388,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965444,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965389,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965448,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965390,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965449,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965391,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965450,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965392,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965452,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965393,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965453,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965394,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965454,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965395,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965451,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965396,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965455,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965397,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965456,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965398,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965458,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965399,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965459,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965400,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965460,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965401,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965457,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965402,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965461,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965403,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965462,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965404,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965463,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965405,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965464,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965406,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965465,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965407,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965466,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965408,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965467,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965409,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965468,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965410,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965469,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965411,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965470,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965412,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965471,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965413,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965472,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965414,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965473,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965415,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965474,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965416,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965475,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965417,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965476,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965418,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965477,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965419,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965478,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965420,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965479,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965421,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965480,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965422,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965481,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965425,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965482,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+3,2026_08_10-DX-MVS-Weekday-015,1965423,OAK Airport / Richmond,0,,003C_shp,,1,1
+4,2026_08_10-DX-MVS-Weekday-015,1965484,OAK Airport / Berryessa/North San Jose,1,,004A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965120,San Francisco International Airport,1,,001F_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965339,San Francisco / Antioch,0,,002C_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965163,San Francisco International Airport,1,,001F_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965340,SF / Pittsburg/Bay Point,0,,002D_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965121,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965338,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965164,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965240,San Francisco / Antioch,0,,002C_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965122,San Francisco International Airport,1,,001B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965165,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965241,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965123,San Francisco International Airport,1,,001B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965166,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965335,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965124,San Francisco International Airport,1,,001B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965167,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965242,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965125,San Francisco International Airport,1,,001B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965168,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965334,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965126,San Francisco International Airport,1,,001B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965169,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965243,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965127,San Francisco International Airport,1,,001B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965170,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965337,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965128,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965244,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965171,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965336,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965129,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965245,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965172,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965298,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965130,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965246,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965173,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965312,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965131,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965247,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965174,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965313,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965132,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965248,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965175,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965314,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965133,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965249,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965176,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965315,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965134,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965250,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965177,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965316,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965135,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965251,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965178,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965317,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965136,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965252,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965179,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965318,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965137,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965253,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965180,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965319,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965138,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965254,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965181,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965320,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965139,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965255,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965182,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965321,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965140,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965256,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965183,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965322,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965141,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965257,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965184,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965323,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965142,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965258,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965185,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965324,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965143,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965259,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965186,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965325,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965144,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965260,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965187,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965326,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965145,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965261,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965188,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965327,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965146,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965262,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965189,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965328,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965147,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965263,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965190,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965329,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965148,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965264,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965191,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965330,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965149,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965265,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965192,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965331,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965150,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965266,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965193,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965332,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965151,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965267,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965194,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965333,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965152,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965268,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965195,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965310,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965153,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965269,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965196,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965311,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965154,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965270,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965197,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965301,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965155,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965271,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965198,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965302,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965156,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965272,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965199,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965303,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965157,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965273,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965200,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965304,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965158,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965274,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965201,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965305,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965159,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965275,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965202,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965306,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965160,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965276,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965203,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965307,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965161,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965277,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965204,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965308,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965162,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965278,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965118,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965309,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965205,San Francisco International Airport,1,,001B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965279,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965119,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965299,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965206,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965280,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965207,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965300,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965208,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965281,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965209,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965341,SFO / SF / Pittsburg/Bay Point,0,,002B_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965210,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965282,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965211,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965283,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965224,Millbrae (Caltrain Transfer Platform),1,,001G_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965284,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965225,Millbrae (Caltrain Transfer Platform),1,,001G_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965285,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965212,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965286,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965226,Millbrae (Caltrain Transfer Platform),1,,001G_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965287,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965213,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965288,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965227,Millbrae (Caltrain Transfer Platform),1,,001G_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965348,SFO / SF / Antioch,1,,002E_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965214,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965289,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965228,Millbrae (Caltrain Transfer Platform),1,,001G_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965349,SFO / SF / Antioch,1,,002E_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965229,Millbrae (Caltrain Transfer Platform),1,,001G_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965290,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965215,San Francisco International Airport,1,,001A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965350,SFO / SF / Antioch,1,,002E_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965230,Millbrae (Caltrain Transfer Platform),1,,001G_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965351,SFO / SF / Antioch,1,,002E_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965216,San Francisco International Airport,1,,001C_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965291,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965231,Millbrae (Caltrain Transfer Platform),1,,001G_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965352,SFO / SF / Antioch,1,,002E_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965217,San Francisco International Airport,1,,001C_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965292,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965232,Millbrae (Caltrain Transfer Platform),1,,001G_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965353,SFO / SF / Antioch,1,,002E_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965218,San Francisco International Airport,1,,001C_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965293,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965221,Millbrae (Caltrain Transfer Platform),1,,001G_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965354,SFO / SF / Antioch,1,,002E_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965223,Millbrae (Caltrain Transfer Platform),1,,001G_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965355,SFO / SF / Antioch,1,,002E_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965219,San Francisco International Airport,1,,001C_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965294,SFO / SF / Antioch,0,,002A_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965222,Millbrae (Caltrain Transfer Platform),1,,001G_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965356,SFO / SF / Antioch,1,,002E_shp,,1,1
+1,2026_08_10-DX-MVS-Weekday-015,1965220,Millbrae (Caltrain Transfer Platform),1,,001E_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965295,SFO / SF / Antioch,0,,002A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965357,SFO / SF / Antioch,1,,002E_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965296,SFO / SF / Antioch,0,,002A_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965358,SFO / SF / Antioch,1,,002E_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965359,SFO / SF / Antioch,1,,002E_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965365,SFO / SF / Antioch,0,,002B_shp,,1,1
+2,2026_08_10-DX-MVS-Weekday-015,1965297,SFO / SF / Antioch,0,,002A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965668,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965624,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965669,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965625,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965626,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965670,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965627,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965671,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965628,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965672,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965629,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965673,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965630,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965674,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965631,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965675,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965632,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965676,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965633,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965677,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965634,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965678,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965635,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965679,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965636,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965680,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965637,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965681,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965638,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965682,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965639,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965683,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965640,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965684,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965641,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965685,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965642,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965686,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965643,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965687,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965644,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965688,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965645,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965689,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965646,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965690,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965647,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965691,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965648,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965692,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965649,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965693,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965650,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965694,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965651,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965695,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965652,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965696,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965653,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965697,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965654,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965698,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965655,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965699,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965656,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965700,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965657,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965701,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965658,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965702,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965659,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965703,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965660,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965704,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965661,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965705,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965662,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965706,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965663,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965707,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965664,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965708,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965665,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965709,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965666,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965710,SFO / SF / Richmond,0,,008A_shp,,1,1
+7,2026_08_10-DX-MVS-Weekday-015,1965667,SF / SFO Airport / Millbrae,1,,007A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965711,SFO / SF / Richmond,0,,008A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965712,SFO / SF / Richmond,0,,008A_shp,,1,1
+8,2026_08_10-DX-MVS-Weekday-015,1965713,SFO / SF / Richmond,0,,008A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965759,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965873,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965760,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965874,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965761,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965875,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965762,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965820,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965763,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965819,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965764,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965818,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965765,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965821,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965766,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965822,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965767,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965823,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965768,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965824,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965769,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965825,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965770,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965826,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965771,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965827,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965772,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965828,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965773,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965829,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965774,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965830,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965775,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965831,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965776,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965832,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965777,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965833,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965778,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965834,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965779,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965835,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965780,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965836,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965781,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965837,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965782,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965838,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965783,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965839,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965784,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965840,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965785,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965841,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965786,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965842,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965787,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965843,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965788,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965844,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965789,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965845,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965790,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965846,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965791,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965847,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965792,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965848,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965793,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965849,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965794,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965850,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965795,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965851,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965796,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965852,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965797,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965853,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965798,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965854,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965799,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965855,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965800,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965856,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965801,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965857,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965802,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965858,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965803,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965859,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965804,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965860,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965805,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965861,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965806,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965862,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965807,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965863,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965808,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965864,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965809,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965865,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965810,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965866,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965811,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965867,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965812,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965868,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965813,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965869,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965814,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965870,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965815,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965871,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965816,OAK Airport / SF / Daly City,1,,011A_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965872,SF / OAK Airport / Dublin/Pleasanton,0,,012A_shp,,1,1
+11,2026_08_10-DX-MVS-Weekday-015,1965817,Bay Fair,1,,011B_shp,,1,1
+12,2026_08_10-DX-MVS-Weekday-015,1965876,Dublin/Pleasanton,0,,012B_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017395,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017396,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017397,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017398,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017399,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017400,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017401,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017402,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017403,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017404,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017405,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017406,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017407,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017408,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017409,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017410,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017411,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017412,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017413,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017414,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017415,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017416,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017417,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017418,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017419,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017420,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017421,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017422,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017423,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017424,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017425,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017426,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017427,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017428,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017429,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017430,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017431,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017432,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017433,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017434,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017435,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017436,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017437,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017439,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017440,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017441,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017438,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017442,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017443,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017444,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017445,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017446,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017447,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017448,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017449,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017450,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017451,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017452,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017453,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017454,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017455,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017456,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017457,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017458,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017459,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017460,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017461,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017462,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017463,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017464,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017465,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017466,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017467,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017468,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017469,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017470,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017471,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017472,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017473,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017474,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017475,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017477,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017478,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017479,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017476,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017480,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017481,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017482,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017483,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017484,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017485,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017486,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017487,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017488,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017489,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017490,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017491,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017492,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017493,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017494,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017495,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017496,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017497,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017498,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017499,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017500,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017501,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017502,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017503,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017504,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017505,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017506,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017507,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017508,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017509,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017510,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017511,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017512,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017513,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017515,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017516,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017517,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017514,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017518,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017519,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017520,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017521,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017522,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017523,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017524,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017525,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017526,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017527,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017528,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017529,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017530,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017531,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017532,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017533,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017534,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017535,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017536,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017537,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017538,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017539,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017540,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017541,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017542,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017543,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017544,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017545,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017546,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017547,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017548,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017549,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017550,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017551,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017552,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017553,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017554,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017555,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017556,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017557,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017558,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017559,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017560,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017561,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017562,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017563,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017564,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017565,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017566,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017567,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017568,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017569,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017570,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017571,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017572,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017573,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017574,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017575,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017576,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017577,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017578,Coliseum,0,,019_shp,,1,1
+19,2026_08_10-DX19-Weekday-001,2017579,Coliseum,0,,019_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017580,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017581,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017582,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017583,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017584,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017585,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017586,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017587,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017588,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017589,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017590,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017591,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017592,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017593,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017594,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017595,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017596,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017597,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017598,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017599,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017600,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017601,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017602,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017603,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017604,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017605,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017606,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017607,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017608,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017609,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017610,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017611,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017612,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017613,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017614,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017615,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017616,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017617,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017618,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017619,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017620,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017621,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017623,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017624,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017625,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017622,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017626,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017627,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017628,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017629,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017630,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017631,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017632,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017633,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017634,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017635,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017636,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017637,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017638,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017639,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017640,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017641,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017642,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017643,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017644,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017645,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017646,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017647,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017648,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017649,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017650,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017651,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017652,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017653,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017654,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017655,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017656,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017657,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017658,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017659,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017661,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017662,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017663,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017660,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017664,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017665,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017666,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017667,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017668,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017669,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017670,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017671,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017672,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017673,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017674,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017675,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017676,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017677,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017678,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017679,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017680,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017681,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017682,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017683,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017684,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017685,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017686,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017687,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017688,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017689,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017690,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017691,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017692,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017693,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017694,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017695,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017696,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017697,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017699,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017700,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017701,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017698,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017702,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017703,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017704,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017705,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017706,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017707,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017708,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017709,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017710,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017711,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017712,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017713,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017714,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017715,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017716,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017717,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017719,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017720,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017721,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017718,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017722,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017723,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017724,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017725,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017726,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017727,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017728,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017729,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017730,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017731,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017733,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017734,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017735,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017732,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017736,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017737,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017738,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017739,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017741,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017742,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017743,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017740,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017744,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017745,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017746,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017747,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017748,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017749,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017751,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017752,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017753,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017750,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017754,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017755,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017756,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017757,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017758,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017759,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017760,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017761,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017762,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017763,Oakland Airport,1,,020_shp,,1,1
+20,2026_08_10-DX20-Weekday-001,2017764,Oakland Airport,1,,020_shp,,1,1

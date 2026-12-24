@@ -1,23 +1,37 @@
 import Foundation
 
-/// How close times were on one day, with and without knowing where phones were. Next to when BART's feed says that the trains were there,
-/// which doesn't come from phones.
+/// How close times were on one day, with and without knowing where phones were. Next to when phones above ground saw the train stop, or else when
+/// BART's feed says that it was there.
 public struct RideDay: Codable, Equatable, Sendable {
     /// How far off arrivals were in seconds, all added up.
     public struct Tally: Codable, Equatable, Sendable {
         public var count = 0, base = 0, own = 0
         /// How often the train was there over 30 seconds before the time given with the location.
         public var early = 0
+        /// How often each of them was off by over `far`. An average can hide those.
+        public var baseFar = 0, ownFar = 0
+        /// In seconds.
+        public static let far = 120
         public init() {}
+        public init(from decoder: Decoder) throws {
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            (count, base, own) = (try values.decode(Int.self, forKey: .count), try values.decode(Int.self, forKey: .base), try values.decode(Int.self, forKey: .own))
+            early = try values.decode(Int.self, forKey: .early)
+            // The first days didn't have these
+            (baseFar, ownFar) = (try values.decodeIfPresent(Int.self, forKey: .baseFar) ?? 0, try values.decodeIfPresent(Int.self, forKey: .ownFar) ?? 0)
+        }
         public mutating func add(base: Int, own: Int, actual: Int) {
             count += 1
             self.base += abs(base - actual)
             self.own += abs(own - actual)
             if own - actual > 30 { early += 1 }
+            if abs(base - actual) > Self.far { baseFar += 1 }
+            if abs(own - actual) > Self.far { ownFar += 1 }
         }
         public static func + (a: Tally, b: Tally) -> Tally {
             var sum = a
             (sum.count, sum.base, sum.own, sum.early) = (a.count + b.count, a.base + b.base, a.own + b.own, a.early + b.early)
+            (sum.baseFar, sum.ownFar) = (a.baseFar + b.baseFar, a.ownFar + b.ownFar)
             return sum
         }
         /// How much closer it was with the location, as a share. Less than 0 when it was further off.
@@ -46,10 +60,17 @@ public struct RideDay: Codable, Equatable, Sendable {
     /// For whoever has the phone, apart for trains above ground and in tunnels.
     public struct Own: Codable, Equatable, Sendable {
         public var times = Tally(), alerts = Alerts()
+        /// How many trains that is from. One ride gives many numbers, which are all good or bad together.
+        public var trains = 0
         public init() {}
+        public init(from decoder: Decoder) throws {
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            (times, alerts) = (try values.decode(Tally.self, forKey: .times), try values.decode(Alerts.self, forKey: .alerts))
+            trains = try values.decodeIfPresent(Int.self, forKey: .trains) ?? 0
+        }
         public static func + (a: Own, b: Own) -> Own {
             var sum = Own()
-            (sum.times, sum.alerts) = (a.times + b.times, a.alerts + b.alerts)
+            (sum.times, sum.alerts, sum.trains) = (a.times + b.times, a.alerts + b.alerts, a.trains + b.trains)
             return sum
         }
     }
@@ -61,6 +82,10 @@ public struct RideDay: Codable, Equatable, Sendable {
     /// For everyone else, by the reports of phones on a train: what someone waiting at any of its next stops would have seen, for each of `ahead`.
     /// Only where it changes something.
     public var waiting = ahead.map { _ in Tally() }
+    /// How many trains `waiting` is from.
+    public var sharedTrains = 0
+    /// How many arrivals phones saw above ground, and how much later than BART's they were in seconds, all added up. Those count instead of BART's.
+    public var seen = 0, seenLater = 0
     /// How long before the train gets there, in seconds.
     public static let ahead = [60, 180, 300, 600]
     public var shared: Tally { waiting.reduce(.init()) { $0 + $1 } }
@@ -70,6 +95,8 @@ public struct RideDay: Codable, Equatable, Sendable {
         day = try values.decode(String.self, forKey: .day)
         (stretches, trains) = (try values.decode(Int.self, forKey: .stretches), try values.decode(Int.self, forKey: .trains))
         (above, tunnels) = (try values.decode(Own.self, forKey: .above), try values.decode(Own.self, forKey: .tunnels))
+        sharedTrains = try values.decodeIfPresent(Int.self, forKey: .sharedTrains) ?? 0
+        (seen, seenLater) = (try values.decodeIfPresent(Int.self, forKey: .seen) ?? 0, try values.decodeIfPresent(Int.self, forKey: .seenLater) ?? 0)
         // The first days only had it for the next stop, which says nothing about people further away
         if let known = try values.decodeIfPresent([Tally].self, forKey: .waiting), known.count == Self.ahead.count { waiting = known }
     }
@@ -79,6 +106,10 @@ public struct RideDay: Codable, Equatable, Sendable {
 public struct RideReview: Equatable, Sendable {
     /// How many days and stretches it takes to say anything, and how many days back count.
     public static let days = 7, enough = 300, window = 14
+    /// How many different trains it takes, so that it isn't about the rides of one person. Own trips need half of that above ground, and half in tunnels.
+    public static let trains = 100
+    /// How many times it takes for each of `RideDay.ahead`.
+    public static let enoughEach = 50
     /// How much closer it has to be.
     public static let own = 0.1, shared = 0.03
 
@@ -94,12 +125,12 @@ public struct RideReview: Equatable, Sendable {
         shared = days.reduce(.init()) { $0 + $1.shared }
         waiting = RideDay.ahead.indices.map { index in days.reduce(.init()) { $0 + ($1.waiting.indices.contains(index) ? $1.waiting[index] : .init()) } }
         ownPasses = days.count { $0.above.times.count + $0.tunnels.times.count > 0 } >= Self.days && [above, tunnels].allSatisfy {
-            $0.alerts.count >= Self.enough / 2 && $0.times.gain >= Self.own && $0.alerts.ownGood > $0.alerts.baseGood && $0.alerts.ownLate <= $0.alerts.baseLate
+            $0.alerts.count >= Self.enough / 2 && $0.trains >= Self.trains / 2 && $0.times.ownFar <= $0.times.baseFar && $0.times.gain >= Self.own && $0.alerts.ownGood > $0.alerts.baseGood && $0.alerts.ownLate <= $0.alerts.baseLate
         }
         let used = days.filter { $0.shared.count > 0 }
-        sharedPasses = used.count >= Self.days && shared.count >= Self.enough && shared.gain >= Self.shared
+        sharedPasses = used.count >= Self.days && shared.count >= Self.enough && days.reduce(0, { $0 + $1.sharedTrains }) >= Self.trains && shared.ownFar <= shared.baseFar && shared.gain >= Self.shared
             // Closer to the train can't make up for being worse further away
-            && waiting.allSatisfy { $0.gain >= 0 }
+            && waiting.allSatisfy { $0.count >= Self.enoughEach && $0.gain >= 0 }
             && used.count { $0.shared.gain > 0 } * 3 >= used.count * 2 && Double(shared.early) <= Double(shared.count) * PredictionReview.earliest
     }
 }

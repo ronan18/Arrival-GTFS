@@ -1,0 +1,4 @@
+service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date
+2026_08_10-DX-MVS-Weekday-015,1,1,1,1,1,0,0,20260810,20270108
+2026_08_10-DX19-Weekday-001,1,1,1,1,1,0,0,20260810,20270108
+2026_08_10-DX20-Weekday-001,1,1,1,1,1,0,0,20260810,20270108

@@ -64,7 +64,7 @@ public struct RideShift: Codable, Equatable, Sendable {
 }
 
 /// What the app expected for one stop of a train, with and without knowing where the phone is. The server knows when the train really was
-/// there. Sent for every stop on the way, so that nothing says where someone got off.
+/// there. Made for every stop on the way as if someone got off there. The last ones say where they really did, so only send what `RideCover` allows.
 public struct RideScore: Codable, Equatable, Sendable {
     public struct Look: Codable, Equatable, Sendable {
         /// When this was, as a Unix time.

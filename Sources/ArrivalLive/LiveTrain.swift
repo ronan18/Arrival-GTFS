@@ -55,6 +55,16 @@ public struct LiveTrain: Codable, Hashable, Sendable {
         }
         return LiveTrain(stops: stops, isCanceled: newer.isCanceled, asOf: newer.asOf ?? asOf)
     }
+    /// Only takes from newer predictions that the train is canceled or skips stops. For when these times are by where someone's phone is, which
+    /// is better than anything BART says about when the train gets somewhere.
+    public func keepingTimes(with newer: LiveTrain) -> LiveTrain {
+        var train = self
+        train.isCanceled = newer.isCanceled
+        for (station, stop) in newer.stops where train.stops[station]?.hasLeft != true {
+            if train.stops[station] != nil || stop.isSkipped { train.stops[station, default: stop].isSkipped = stop.isSkipped }
+        }
+        return train
+    }
 }
 
 /// Names shown for trains.

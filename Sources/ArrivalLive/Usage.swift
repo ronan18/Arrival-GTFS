@@ -244,11 +244,24 @@ public enum UsageRide: String, CaseIterable, Sendable {
     // Trouble
     case late = "trouble.late", missed = "trouble.missed", canceled = "trouble.canceled", skipped = "trouble.skipped"
     case connection = "trouble.connection", stuck = "trouble.stuck", quit = "trouble.quit"
+    // How much of the time on trains there was a good location
+    case locatedNever = "located.never", locatedLittle = "located.little", locatedHalf = "located.half", locatedMost = "located.most"
+    // How much battery the phone used in an hour, with the exact location and without. iOS can round it to 5%, so only many trips say something
+    case exactLow = "battery.exact.low", exactMedium = "battery.exact.medium", exactHigh = "battery.exact.high"
+    case roughLow = "battery.rough.low", roughMedium = "battery.rough.medium", roughHigh = "battery.rough.high"
 
     public enum Group: String, CaseIterable, Sendable {
-        case end = "How they ended", other = "Other trains", trouble = "Trouble"
+        case end = "How they ended", other = "Other trains", trouble = "Trouble", located = "Good location while riding", battery = "Battery used"
     }
-    public var group: Group { rawValue.hasPrefix("other.") ? .other : rawValue.hasPrefix("trouble.") ? .trouble : .end }
+    public var group: Group {
+        switch rawValue.prefix(while: { $0 != "." }) {
+        case "other": .other
+        case "trouble": .trouble
+        case "located": .located
+        case "battery": .battery
+        default: .end
+        }
+    }
 
     public var title: String {
         switch self {
@@ -270,6 +283,16 @@ public enum UsageRide: String, CaseIterable, Sendable {
         case .connection: "Couldn't make a change of train"
         case .stuck: "No other way found"
         case .quit: "Ended early after trouble"
+        case .locatedNever: "Never"
+        case .locatedLittle: "Under a third of the time"
+        case .locatedHalf: "Under two thirds"
+        case .locatedMost: "Most of the time"
+        case .exactLow: "Exact location: under 10% an hour"
+        case .exactMedium: "Exact location: 10 to 20%"
+        case .exactHigh: "Exact location: over 20%"
+        case .roughLow: "Without: under 10% an hour"
+        case .roughMedium: "Without: 10 to 20%"
+        case .roughHigh: "Without: over 20%"
         }
     }
 }

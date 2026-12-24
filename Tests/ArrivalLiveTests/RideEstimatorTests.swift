@@ -88,13 +88,13 @@ final class RideEstimatorTests: XCTestCase {
     /// - Parameters:
     ///   - gps: what the phone gets at a time. Nil for nothing.
     ///   - online: whether there is a network.
-    private func replay(_ ride: Ride, restartAt: Int? = nil, online: (Int) -> Bool = { _ in true }, gps: (Int) -> LiveSpot?, file: StaticString = #filePath, line: UInt = #line) throws -> Result {
+    private func replay(_ ride: Ride, restartAt: Int? = nil, online: (Int) -> Bool = { _ in true }, bart: ((Int) -> LiveTrain)? = nil, gps: (Int) -> LiveSpot?, file: StaticString = #filePath, line: UInt = #line) throws -> Result {
         var result = Result(estimator: RideEstimator(leg: ride.leg)), train: LiveTrain?, scorer = RideScorer(leg: ride.leg)
         let plan = try XCTUnwrap(LiveTripPlan(legs: [ride.leg])), last = ride.leg.stops.count - 1
         var passed = 0, wasNext = false, wasArriving = false
         for now in Self.start...(ride.arrives[last] + 120) {
             if now == restartAt { result.estimator = try JSONDecoder().decode(RideEstimator.self, from: JSONEncoder().encode(result.estimator)) }
-            if now % 15 == 0, online(now) { train = train?.updated(with: ride.bart(now)) ?? ride.bart(now) }
+            if now % 15 == 0, online(now) { let newer = bart?(now) ?? ride.bart(now); train = train?.updated(with: newer) ?? newer }
             if let spot = gps(now) { result.estimator.add(spot, at: now) }
             guard now % 2 == 0 else { continue }
             let base = plan.visits(leg: 0, train: train, at: now), applied = result.estimator.applied(to: train, at: now)
@@ -311,5 +311,91 @@ final class RideEstimatorTests: XCTestCase {
         XCTAssertNil(none.rides)
         let corrections = LiveCorrections(time: 1, trains: [:], rides: ["7": .init(stops: ["ROCK": -40], phones: 1)])
         XCTAssertEqual(try JSONDecoder().decode(LiveCorrections.self, from: JSONEncoder().encode(corrections)), corrections)
+    }
+    func testBARTKnowsBetterAfterTheLocationIsGone() throws {
+        for hold in [60, 120, 240] {
+            let ride = Ride(["LAKE", "WOAK", "EMBR"], run: 400, hold: (1, hold)), lost = ride.departs[1] + 70, held = ride.departs[1] + 200
+            // It's held under the bay, and BART says so half a minute later
+            let result = try replay(ride, bart: { now in
+                var train = ride.bart(now)
+                if now >= held + 30, now < ride.departs[2] { train.stops["EMBR"] = .init(arrives: ride.arrives[2], departs: ride.departs[2], isLive: true) }
+                return train
+            }) { $0 < lost ? ride.spot($0) : nil }
+            XCTAssertTrue((20...75).contains(ride.arrives[2] - result.arriving[0]), "\(hold): \(ride.arrives[2] - result.arriving[0])")
+            // Without any news it carries on
+            XCTAssertNotNil(result.off.first { $0.ahead == ride.arrives[2] - held }?.estimate)
+        }
+    }
+    func testWrongStationForAWhile() throws {
+        let ride = Ride(long, run: 240), from = ride.departs[0] + 60
+        for (stop, lasts) in [(1, 30), (2, 30), (2, 60), (3, 60)] {
+            let wrong = ride.place(ride.arrives[stop])
+            var estimator = RideEstimator(leg: ride.leg)
+            for now in Self.start..<ride.arrives[1] - 20 {
+                estimator.add((from..<from + lasts).contains(now) ? LiveSpot(place: wrong, accuracy: 40, time: now, speed: 0) : ride.spot(now), at: now)
+                if let found = estimator.estimate(base: ride.leg.visits(train: nil, at: now), asOf: nil, at: now) { XCTAssertLessThanOrEqual(found.stop, 1, "\(stop) at \(now - from)") }
+            }
+            XCTAssertNotNil(estimator.report(id: UUID(), at: ride.arrives[1] - 21))
+        }
+        // Gone for two stations and then there again isn't that
+        let back = ride.departs[2] + 60
+        var estimator = RideEstimator(leg: ride.leg)
+        for now in Self.start..<back + 10 where now < from || now >= back { estimator.add(ride.spot(now), at: now) }
+        XCTAssertEqual(estimator.report(id: UUID(), at: back + 9)?.from, "PHIL")
+    }
+    func testLongDelaysStay() throws {
+        XCTAssertEqual(RideEstimator.left(of: 60, after: 2), 38)
+        XCTAssertEqual(RideEstimator.left(of: -60, after: 2), -38)
+        XCTAssertGreaterThan(RideEstimator.left(of: 600, after: 6), 440)
+        // Held for 10 minutes without a network, the end of the trip is late too
+        let ride = Ride(["ORIN", "LAFY", "WCRK", "PHIL", "CONC", "NCON", "PITT"], run: 240, hold: (0, 600))
+        let result = try replay(ride, online: { $0 < ride.departs[0] }) { ride.spot($0) }
+        XCTAssertLessThan(errors(result, 5...1300).own, 150)
+        XCTAssertGreaterThan(errors(result, 5...1300).base, 590)
+    }
+    func testCoverHidesWhereARideEnds() {
+        let leg = Ride(["ORIN", "LAFY", "WCRK", "PHIL", "CONC", "NCON", "PITT"]).leg, names = leg.stops.map(\.station)
+        var firsts: Set<String> = [], lasts: Set<String> = []
+        for _ in 0..<300 {
+            let cover = RideCover(leg: leg), shared = names.filter(cover.shares(to:))
+            // In one piece, and only on the way
+            let start = names.firstIndex(of: shared[0])!
+            XCTAssertEqual(shared, Array(names[start..<start + shared.count]))
+            firsts.insert(shared.first!)
+            lasts.insert(shared.last!)
+        }
+        XCTAssertEqual(firsts, ["LAFY", "WCRK", "PHIL"])
+        XCTAssertEqual(lasts, ["CONC", "NCON", "PITT"])
+        // A short ride can have nothing left, and mostly does
+        let short = Ride(above).leg
+        XCTAssertTrue((0..<300).contains { _ in !RideCover(leg: short).shares(to: "ROCK") })
+        XCTAssertFalse(RideCover(leg: leg).isFor(short))
+        XCTAssertFalse(RideCover(leg: leg).shares(to: "ORIN"))
+    }
+    func testCoverage() {
+        func trip(_ located: ClosedRange<Int>?, minutes: Int = 30, exact: Bool = true, drop: Double = 0.05, charging: Bool = false) -> [UsageRide] {
+            var coverage = RideCoverage()
+            for now in stride(from: 0, through: minutes * 60, by: 5) {
+                coverage.ride(isLocated: located?.contains(now / 60) == true, at: now)
+                coverage.power(charging && now == 600 ? nil : 0.8 - drop * Double(now) / Double(minutes * 60), isExact: exact, at: now)
+            }
+            return coverage.found
+        }
+        XCTAssertEqual(trip(nil), [.locatedNever, .exactMedium])
+        XCTAssertEqual(trip(0...30, drop: 0.02), [.locatedMost, .exactLow])
+        XCTAssertEqual(trip(0...4, exact: false, drop: 0.2), [.locatedLittle, .roughHigh])
+        XCTAssertEqual(trip(0...14, charging: true), [.locatedHalf])
+        XCTAssertEqual(trip(0...10, minutes: 10), [.locatedMost])
+        // The app wasn't running for most of it
+        var gap = RideCoverage()
+        for now in [0, 5, 10, 2000, 2005] { gap.ride(isLocated: true, at: now) }
+        XCTAssertTrue(gap.found.isEmpty)
+    }
+    func testArrivedByPhone() {
+        func ride(_ points: [Int]) -> RideStretch { RideStretch(trip: "7", day: "20261223", from: "A", to: "B", start: 1000, points: points) }
+        XCTAssertEqual(ride([0, 0, 30, 400, 100, 2000, 130, 2480, 160, 2484]).arrived(length: 2500), 1130)
+        // Lost before it stood still, or before it was there
+        XCTAssertNil(ride([0, 0, 30, 400, 100, 2000, 130, 2480]).arrived(length: 2500))
+        XCTAssertNil(ride([0, 0, 30, 400, 100, 2000, 160, 2004]).arrived(length: 2500))
     }
 }

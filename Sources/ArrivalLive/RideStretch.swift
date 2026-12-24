@@ -38,6 +38,12 @@ public struct RideStretch: Codable, Equatable, Sendable {
             return Double(end.along - places[start].along) / Double(end.time - places[start].time) >= 8
         }
     }
+    /// When the train came to a stop at the second station, if it was seen standing there.
+    public func arrived(length: Double) -> Int? {
+        let places = places
+        guard let last = places.last, Double(last.along) >= length - 150, let stop = places.first(where: { $0.along >= last.along - 10 }), last.time - stop.time >= 8 else { return nil }
+        return stop.time
+    }
     /// When the train started to move, if it was seen standing at the first station.
     public var departed: Int? {
         let places = places

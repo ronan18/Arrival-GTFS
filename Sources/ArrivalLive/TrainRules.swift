@@ -31,6 +31,9 @@ public enum TrainRules {
 
     // MARK: Trains that aren't in the schedule
 
+    /// The stations that only the train between Pittsburg/Bay Point and Antioch serves.
+    public static let shuttleStations: Set<String> = ["PCTR", "ANTC"]
+
     /// How far apart a train in BART's predictions and one in the schedule can be to still be the same, in seconds.
     public static let mostApart = 150
 

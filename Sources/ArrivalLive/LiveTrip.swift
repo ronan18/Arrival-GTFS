@@ -198,6 +198,18 @@ extension LiveTripPlan {
         }
     }
 
+    /// What is known about each train, with newer predictions added. Where there are none, nothing is live anymore.
+    /// - Parameter latest: the newest for each leg's train, in the same order.
+    public func updating(_ trains: [LiveTrain?], with latest: [LiveTrain?]) -> [LiveTrain?] {
+        legs.indices.map { index in
+            let known = trains.indices.contains(index) ? trains[index] : nil
+            guard let newer = latest.indices.contains(index) ? latest[index] : nil else {
+                return known.map { $0.updated(with: LiveTrain(isCanceled: $0.isCanceled)) }
+            }
+            return known?.updated(with: newer) ?? newer
+        }
+    }
+
     /// Works out how far along the trip is.
     /// - Parameter trains: what is known about each leg's train, in the same order.
     public func status(trains: [LiveTrain?], at now: Int) -> LiveTripStatus {
@@ -335,7 +347,7 @@ extension LiveTripPlan.Leg {
     /// say that the last stop is next. BART can drop one that stands still. Getting there takes 11 minutes, and everyone gets off.
     static let heldFrom = 5 * 60, heldFor = 5 * 60
     /// Whether this is the train from Antioch, to where it ends at Pittsburg/Bay Point.
-    var isShuttleIn: Bool { ["PCTR", "ANTC"].contains(stops[stops.count - 2].station) && to.station == "PITT" }
+    var isShuttleIn: Bool { TrainRules.shuttleStations.contains(stops[stops.count - 2].station) && to.station == "PITT" }
     /// Whether this is the last stop before that.
     private func isBeforeShuttleEnds(_ position: Int) -> Bool { position == stops.count - 2 && isShuttleIn }
 

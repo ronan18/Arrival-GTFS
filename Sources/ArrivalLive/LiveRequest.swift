@@ -28,10 +28,16 @@ public struct LiveRequest: Codable, Hashable, Sendable {
     public var station: Station?
     /// Whether the phone says itself when the next stop is the one to get off at. Then the Live Activity only has to change.
     public var isAlertedByApp: Bool?
+    /// Until when the phone keeps its Live Activity up to date by itself, as a Unix time, because it knows better where the train is. The server's times
+    /// would only change it back and forth. The phone moves this on while it runs, so the server takes over soon after it stops.
+    public var timedByAppUntil: Int?
+    /// The furthest ahead that can be, in seconds.
+    public static let longestTimedByApp = 4 * 60
     /// How to say that a train on the trip is late. Nil from an app that is older than this.
     public var delays: LiveDelayAlerts?
 
-    public init(token: String, isDevelopment: Bool, channel: UsageChannel? = nil, trip: LiveTripPlan, isAlertedByApp: Bool? = nil, delays: LiveDelayAlerts? = nil) {
+    public init(token: String, isDevelopment: Bool, channel: UsageChannel? = nil, trip: LiveTripPlan, isAlertedByApp: Bool? = nil, timedByAppUntil: Int? = nil, delays: LiveDelayAlerts? = nil) {
+        self.timedByAppUntil = timedByAppUntil
         self.delays = delays
         self.isAlertedByApp = isAlertedByApp
         self.token = token

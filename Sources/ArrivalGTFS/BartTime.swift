@@ -18,8 +18,10 @@ public extension Date {
         self = ServiceDay(containing: day).date(at: bartTime) ?? day
     }
     /// Whether this is part of the current day of service, which runs from 3am to 3am in the Bay Area.
-    var isInCurrentServiceDay: Bool {
-        ServiceDay(containing: self).noon == ServiceDay(containing: Date()).noon
+    var isInCurrentServiceDay: Bool { isInServiceDay(of: Date()) }
+    /// Whether this and some other time are part of the same day of service.
+    func isInServiceDay(of time: Date) -> Bool {
+        ServiceDay(containing: self).noon == ServiceDay(containing: time).noon
     }
 }
 public extension Date {

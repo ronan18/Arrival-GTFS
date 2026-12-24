@@ -468,4 +468,23 @@ final class ArrivalLiveTests: XCTestCase {
         // Two trains almost together, neither of them the planned one
         XCTAssertNil(follow(run("1", leaves: 2000), [run("2", leaves: 1000), run("3", leaves: 1030)], from: 800, to: 1400, where: riding(1015)))
     }
+    func testKeepsTimesByLocation() {
+        let own = LiveTrain(stops: ["A": .init(arrives: 100, departs: 120, hasLeft: true), "B": .init(arrives: 700, departs: 720, isLive: true), "C": .init(arrives: 900, departs: 920)], asOf: 90)
+        let server = LiveTrain(stops: ["A": .init(isSkipped: true), "B": .init(arrives: 300, departs: 320, isLive: true), "C": .init(isSkipped: true), "D": .init(arrives: 1000)], asOf: 200)
+        var expected = own
+        expected.stops["C"]?.isSkipped = true
+        XCTAssertEqual(own.keepingTimes(with: server), expected)
+        XCTAssertTrue(own.keepingTimes(with: LiveTrain(isCanceled: true)).isCanceled)
+        XCTAssertEqual(own.keepingTimes(with: LiveTrain()), own)
+    }
+    func testAddsNewerPredictionsToEachTrain() throws {
+        func leg(_ trip: String, _ time: Int) -> LiveTripPlan.Leg {
+            .init(trip: trip, day: "20261223", destination: "", color: nil, stops: [.init(station: "A", name: "A", sequence: 0, arrives: time, departs: time), .init(station: "B", name: "B", sequence: 1, arrives: time + 60, departs: time + 60)])
+        }
+        let plan = try XCTUnwrap(LiveTripPlan(legs: [leg("1", 100), leg("2", 300)]))
+        let old = LiveTrain(stops: ["A": .init(arrives: 100, isLive: true)], isCanceled: true), new = LiveTrain(stops: ["B": .init(arrives: 170, isLive: true)])
+        XCTAssertEqual(plan.updating([old], with: [nil, new]), [LiveTrain(stops: ["A": .init(arrives: 100)], isCanceled: true), new])
+        XCTAssertEqual(plan.updating([old, nil], with: [new]), [old.updated(with: new), nil])
+        XCTAssertEqual(plan.updating([], with: []), [nil, nil])
+    }
 }
