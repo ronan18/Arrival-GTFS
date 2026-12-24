@@ -456,12 +456,12 @@ final class ScheduleTests: XCTestCase {
         for stopTime in board {
             let leaves = Date(bartTime: stopTime.departureTime, on: stopTime.serviceDay!)
             for minutes in [-2.0, 0, 2] {
-                XCTAssertEqual(core.trip(leaving: stopTime.platformId, around: leaves + minutes * 60)?.tripId, stopTime.tripId)
+                XCTAssertEqual(core.departures(from: stopTime.platformId, around: leaves + minutes * 60).map(\.tripId), [stopTime.tripId])
             }
         }
         // Between trains, which are 20 minutes apart
         let first = try XCTUnwrap(board.first)
-        XCTAssertNil(core.trip(leaving: first.platformId, around: Date(bartTime: first.departureTime, on: first.serviceDay!) + 600))
+        XCTAssertTrue(core.departures(from: first.platformId, around: Date(bartTime: first.departureTime, on: first.serviceDay!) + 600).isEmpty)
     }
 
     func testOvernightArrivalsAreTheMorningsFirst() async throws {
@@ -482,6 +482,40 @@ final class ScheduleTests: XCTestCase {
                 XCTAssertEqual(Date(bartTime: first.departureTime, on: first.serviceDay!), expected, "\(station.stopId) \(time)")
                 XCTAssertEqual(Set(board.map(\.id)).count, board.count)
             }
+        }
+    }
+
+    func testBoardsGoOnWithTheMorning() async throws {
+        let longer = ArrivalGTFSCore(db: core.db)
+        longer.defaultResultLength = 30
+        func times(_ station: Stop, _ at: Date, pastNight: Bool) async -> [(day: Date, leaves: Date)] {
+            await longer.arrivals(for: station, at: at, pastNight: pastNight).map { ($0.serviceDay!, Date(bartTime: $0.departureTime, on: $0.serviceDay!)) }
+        }
+        var nights = 0
+        for time in ["20261223 12:00", "20261223 20:30", "20261223 21:00", "20261223 22:30", "20261224 00:30", "20261224 01:15", "20261224 02:30", "20261224 04:00"] {
+            let at = date(time), today = ServiceDay(containing: at).noon
+            for station in core.db.stations.all {
+                let usual = await times(station, at, pastNight: false), board = await times(station, at, pastNight: true)
+                XCTAssertEqual(board.map(\.leaves), board.map(\.leaves).sorted())
+                // Whatever was there before still is, in the same order
+                XCTAssertEqual(board.prefix(usual.count).map(\.leaves), usual.map(\.leaves), "\(station.stopId) \(time)")
+                guard let first = board.firstIndex(where: { $0.day > today }) else { continue }
+                nights += 1
+                // Nothing of tonight is missing before the morning, and nothing comes after it
+                let services = core.db.activeServices(on: ServiceDay(containing: at))
+                let left = (core.db.stopTimes.byStopID(station.stopId) ?? []).filter { stop in
+                    let trip = core.db.stopTimes.byTripID(stop.tripId)!
+                    return services.contains(core.db.trips.byTripID(stop.tripId)!.serviceId) && trip.last!.id != stop.id && Date(bartTime: stop.departureTime, on: today) >= at
+                        && !trip.contains { $0.stopId == stop.stopId && $0.stopSequence == stop.stopSequence + 1 }
+                }
+                XCTAssertEqual(first, left.count, "\(station.stopId) \(time)")
+                XCTAssertTrue(board[first...].allSatisfy { $0.day > today })
+                // Full, or as far as a board looks. Few trains start at the ends of the lines
+                XCTAssertTrue(board.count == 30 || board.last!.leaves > at.addingTimeInterval(TripPlanner.longestBoardSearch - 3600), "\(station.stopId) \(time)")
+            }
+            if ["20261223 12:00", "20261223 20:30", "20261224 04:00"].contains(time) { XCTAssertEqual(nights, 0, time); nights = 0 }
+            if time == "20261224 01:15" { XCTAssertGreaterThan(nights, 50); nights = 0 }
+            if time == "20261224 02:30" { XCTAssertEqual(nights, core.db.stations.all.count); nights = 0 }
         }
     }
 

@@ -56,11 +56,23 @@ public class ArrivalGTFSCore {
     }
     
     
+    /// How long before the end of a day of service, at 3am, a station's trains can go on with the morning's.
+    public static let nightAhead: TimeInterval = 6 * 60 * 60
+
     /// Trains at a station in the next few hours, soonest first. Overnight, the first ones of the morning.
     /// - Parameter realtime: what is happening now, if known. Late trains are included until they really leave, with
     ///   their delays filled in. Cancelled trains and ones that won't stop here are left out, as are ones that end here.
+    /// - Parameter pastNight: whether to go on with the first trains of the morning once the last ones of the night are in there.
     /// - Returns: stops with `serviceDay` set, since they can be on different days.
-    public func arrivals(for stop: Stop, at: Date = Date(), realtime: RealtimeUpdates? = nil) async -> [StopTime] {
+    public func arrivals(for stop: Stop, at: Date = Date(), realtime: RealtimeUpdates? = nil, pastNight: Bool = false) async -> [StopTime] {
+        let today = ServiceDay(containing: at)
+        if pastNight, ServiceDay(containing: at.addingTimeInterval(Self.nightAhead)).noon > today.noon {
+            let soon = self.arrivals(for: stop, from: at, to: at.addingTimeInterval(4 * 60 * 60), realtime: realtime)
+            let all = self.arrivals(for: stop, from: at, to: at.addingTimeInterval(TripPlanner.longestBoardSearch), realtime: realtime)
+            // Not while there are more tonight, which are further away than this shows
+            let isNightNext = all.dropFirst(soon.count).first?.serviceDay.map { $0 > today.noon } ?? true
+            return isNightNext ? all : soon
+        }
         for window: TimeInterval in [4 * 60 * 60, TripPlanner.longestBoardSearch] {
             let found = self.arrivals(for: stop, from: at, to: at.addingTimeInterval(window), realtime: realtime)
             if !found.isEmpty { return found }
@@ -104,24 +116,17 @@ public class ArrivalGTFSCore {
         return upcoming.sorted { $0.departure < $1.departure }.prefix(defaultResultLength).map(\.stopTime)
     }
     
-    /// The trip scheduled to leave a platform closest to a time, if there is one within a few minutes.
-    ///
-    /// BART reports the trains between Pittsburg Center and Antioch under numbers that aren't in its schedule, where
-    /// they are part of the trips to and from San Francisco. When they leave is the only way to tell which is which.
-    public func trip(leaving platformId: String, around time: Date) -> Trip? {
+    /// The trips scheduled to leave a platform within a few minutes of a time.
+    public func departures(from platformId: String, around time: Date) -> [(tripId: String, departs: Date)] {
         let day = ServiceDay(containing: time)
         let services = self.db.activeServices(on: day)
-        let closest = (self.db.stopTimes.byStopID(self.db.stations.stationID(forStop: platformId)) ?? [])
-            .compactMap { stopTime -> (tripId: String, difference: TimeInterval)? in
-                guard stopTime.platformId == platformId,
-                      let difference = day.date(at: stopTime.departureTime).map({ abs($0.timeIntervalSince(time)) }),
-                      difference <= 5 * 60, self.canBoard(stopTime), self.isRunning(stopTime, in: services) else {
-                    return nil
-                }
-                return (stopTime.tripId, difference)
+        return (self.db.stopTimes.byStopID(self.db.stations.stationID(forStop: platformId)) ?? []).compactMap { stopTime in
+            guard stopTime.platformId == platformId, let departs = day.date(at: stopTime.departureTime), abs(departs.timeIntervalSince(time)) <= 5 * 60,
+                  self.canBoard(stopTime), self.isRunning(stopTime, in: services) else {
+                return nil
             }
-            .min { $0.difference < $1.difference }
-        return closest.flatMap { self.db.trips.byTripID($0.tripId) }
+            return (stopTime.tripId, departs)
+        }
     }
     
     private func canBoard(_ stopTime: StopTime) -> Bool {

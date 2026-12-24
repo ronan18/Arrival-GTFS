@@ -278,16 +278,40 @@ extension LiveTripPlan {
             status.platform = (trains.indices.contains(current) ? trains[current]?.stops[leg.from.station]?.platform : nil) ?? leg.from.platform
             status.isLive = stops[0].isLive
         }
-        status.problem = problem(from: current, isRiding: isRiding, trains: trains, visits: visits)
+        status.problem = problem(from: current, isRiding: isRiding, trains: trains, visits: visits, at: now)
         return status
     }
 
-    private func problem(from current: Int, isRiding: Bool, trains: [LiveTrain?], visits: [[Visit]]) -> LiveTripStatus.Problem? {
+    /// Whether the train that should meet the one from Antioch left without it. Only when BART shows that it did, because it usually waits.
+    private func hasLeftShuttleBehind(_ index: Int, trains: [LiveTrain?], visits: [[Visit]], at now: Int) -> Bool {
+        guard index > 0, legs[index].isConnector, legs[index].isBoarded != true, legs[index - 1].isShuttleIn,
+              trains.indices.contains(index), let train = trains[index], train.isUpToDate(at: now) else { return false }
+        // BART stops listing where a train has been, and goes on with the rest
+        let hasLeft = now >= visits[index][0].departs && train.stops[legs[index].from.station]?.isLive != true
+            && legs[index].stops.dropFirst().contains { train.stops[$0.station]?.isLive == true }
+        return hasLeft && visits[index - 1].last!.arrives - visits[index][0].departs > Leg.waitsFor
+    }
+    /// The train to replace when the one from Antioch gets in too late for it. Both can have the same number, so staying on isn't a way
+    /// to get there. Nil if that isn't the problem.
+    /// - Returns: which leg that is, and when someone gets to where it leaves from.
+    public func missedAfterShuttle(from current: Int, trains: [LiveTrain?], at now: Int) -> (leg: Int, arrives: Int)? {
+        let visits = legs.indices.map { self.visits(leg: $0, train: trains.indices.contains($0) ? trains[$0] : nil, at: now) }
+        for index in legs.indices.dropFirst() where index >= current && legs[index - 1].isShuttleIn {
+            let arrives = visits[index - 1].last!.arrives, short = arrives - visits[index][0].departs
+            let isMissed = legs[index].isConnector ? hasLeftShuttleBehind(index, trains: trains, visits: visits, at: now)
+                : index > current && short > 0 && !legs[index].mayWait(for: short, hasLeft: visits[index][0].hasLeft)
+            if isMissed { return (index, arrives) }
+        }
+        return nil
+    }
+
+    private func problem(from current: Int, isRiding: Bool, trains: [LiveTrain?], visits: [[Visit]], at now: Int) -> LiveTripStatus.Problem? {
         for index in legs.indices[current...] {
             let isOnBoard = index == current && isRiding
             if !isOnBoard, trains.indices.contains(index), trains[index]?.isCanceled == true { return .canceled }
             if (!isOnBoard && visits[index][0].isSkipped) || visits[index].last!.isSkipped { return .skipped }
-            // The Antioch trains wait for each other. Nobody misses a train they are on
+            // The Antioch trains wait for each other, mostly. Nobody misses a train they are on
+            if hasLeftShuttleBehind(index, trains: trains, visits: visits, at: now) { return .missed }
             guard index > 0, !legs[index].isConnector, !(isOnBoard && legs[index].isBoarded == true) else { continue }
             let short = visits[index - 1].last!.arrives - visits[index][0].departs
             // A train that waited can have left later than BART expected. Whether someone is on it is asked anyway
@@ -303,6 +327,14 @@ extension LiveTripPlan.Leg {
     static let waitsFor = 3 * 60
     /// Whether this train may wait for one that gets in after this should leave.
     func mayWait(for seconds: Int, hasLeft: Bool) -> Bool { isTimed == true && !hasLeft && seconds <= Self.waitsFor }
+
+    /// How late a train from Antioch has to be to not trust the clock once BART stops mentioning it, and how much longer it then takes to
+    /// say that the last stop is next. BART can drop one that stands still. Getting there takes 11 minutes, and everyone gets off.
+    static let heldFrom = 5 * 60, heldFor = 5 * 60
+    /// Whether this is the train from Antioch, to where it ends at Pittsburg/Bay Point.
+    var isShuttleIn: Bool { ["PCTR", "ANTC"].contains(stops[stops.count - 2].station) && to.station == "PITT" }
+    /// Whether this is the last stop before that.
+    private func isBeforeShuttleEnds(_ position: Int) -> Bool { position == stops.count - 2 && isShuttleIn }
 
     /// When the train is expected at each stop. A delay lasts until BART says otherwise.
     public func visits(train: LiveTrain?, at now: Int) -> [LiveTripPlan.Visit] {
@@ -323,8 +355,9 @@ extension LiveTripPlan.Leg {
             let isLive = live?.isLive == true
             // BART drops a stop once the train has left it. A train it still lists may just be running a little later
             let isShort = position + 1 < stops.count && stops[position + 1].arrives - stop.departs < 90
+            let isHeld = !isLive && live?.departs != nil && departs - stop.departs >= Self.heldFrom && isBeforeShuttleEnds(position)
             let hasLeft = position <= lastLeft || (!isLive && position < lastLive && now >= arrives - 60)
-                || now >= departs + (isLive && isUpToDate ? (position == 0 ? 60 : isShort ? 0 : 10) : 0)
+                || now >= departs + (isLive && isUpToDate ? (position == 0 ? 60 : isShort ? 0 : 10) : isHeld ? Self.heldFor : 0)
             before = live?.isSkipped == true ? nil : (hasLeft ? min(departs, now) : departs, stop.departs)
             return LiveTripPlan.Visit(arrives: arrives, departs: departs, hasLeft: hasLeft, isLive: isLive, isSkipped: live?.isSkipped == true)
         }

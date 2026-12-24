@@ -42,7 +42,19 @@ public struct AppPass: Codable, Hashable, Sendable {
     public let pass: Data
     public init(pass: Data) { self.pass = pass }
 }
-/// Asks for a link, signed by the app.
+/// Lets the app ask for trains and times for about a day. The key signs `request` to get one. Everyone who gets one in the same hour
+/// gets the same, so it doesn't tell the server who is asking.
+public struct AppTicket: Codable, Hashable, Sendable {
+    public static let request = Data("ticket".utf8)
+    public let ticket: String
+    /// A Unix time.
+    public let expires: Int
+    public init(ticket: String, expires: Int) {
+        self.ticket = ticket
+        self.expires = expires
+    }
+}
+/// Asks for a link or a ticket, signed by the app.
 public struct SignedShareRequest: Codable, Hashable, Sendable {
     public struct Signature: Codable, Hashable, Sendable {
         public let challenge: String
@@ -54,7 +66,7 @@ public struct SignedShareRequest: Codable, Hashable, Sendable {
             self.assertion = assertion
         }
     }
-    /// A `ShareRequest` as JSON, exactly as it was signed.
+    /// A `ShareRequest` as JSON or `AppTicket.request`, exactly as it was signed.
     public let request: Data
     /// Nil in the simulator, which can't sign. Only a server for testing takes that.
     public let signature: Signature?

@@ -381,6 +381,55 @@ final class ArrivalLiveTests: XCTestCase {
         XCTAssertEqual(train(asOf: 1100).updated(with: LiveTrain()).asOf, 1100)
     }
 
+    /// BART dropped a train from Antioch that stood still on December 24, 2026.
+    func testALateShuttleThatBARTDrops() {
+        func plan(_ stations: [String]) -> LiveTripPlan {
+            LiveTripPlan(legs: [.init(trip: "1", day: "20261224", destination: "SFO Airport", color: nil, stops: [stop(stations[0], 1000, 0), stop(stations[1], 1420, 1), stop(stations[2], 2080, 2)])])!.boarding(0)
+        }
+        func left(_ late: Int, at now: Int, _ stations: [String] = ["ANTC", "PCTR", "PITT"]) -> Int {
+            let listed = LiveTrain(stops: [stations[1]: .init(arrives: 1420 + late, departs: 1440 + late, isLive: true)], asOf: now - 60)
+            return plan(stations).status(trains: [listed.updated(with: LiveTrain(asOf: now))], at: now).stopsLeft
+        }
+        XCTAssertEqual([left(1200, at: 2640), left(1200, at: 2939), left(1200, at: 2940)], [2, 2, 1])
+        // On time, or a train where not everyone gets off
+        XCTAssertEqual(left(60, at: 1500), 1)
+        XCTAssertEqual(left(1200, at: 2640, ["CONC", "PHIL", "WCRK"]), 1)
+        // Still long before it gets there
+        let gone = LiveTrain(stops: ["PCTR": .init(arrives: 2620, departs: 2640)], asOf: 2930)
+        XCTAssertNil(plan(["ANTC", "PCTR", "PITT"]).status(trains: [gone], at: 2940).isArriving)
+        XCTAssertEqual(plan(["ANTC", "PCTR", "PITT"]).status(trains: [LiveTrain(stops: ["PCTR": .init(arrives: 2620, departs: 2640, hasLeft: true)], asOf: 2650)], at: 2650).stopsLeft, 1)
+    }
+
+    /// The main train usually waits for the one from Antioch. On December 24, 2026 it didn't.
+    func testAMainTrainThatLeavesTheShuttleBehind() throws {
+        func leg(_ stops: [(String, Int)], isConnector: Bool, trip: String = "1") -> LiveTripPlan.Leg {
+            .init(trip: trip, day: "20261224", destination: "SFO Airport", color: nil, isConnector: isConnector, stops: stops.enumerated().map { stop($1.0, $1.1, $0) })
+        }
+        let shuttle = leg([("ANTC", 1000), ("PCTR", 1420), ("PITT", 2080)], isConnector: false)
+        let plan = LiveTripPlan(legs: [shuttle, leg([("PITT", 2120), ("CONC", 2600)], isConnector: true)])!.boarding(0)
+        func trains(late: Int, asOf: Int, isListed: Bool) -> [LiveTrain?] {
+            var main: [String: LiveTrain.Stop] = ["CONC": .init(arrives: 2600, departs: 2620, isLive: true)]
+            if isListed { main["PITT"] = .init(arrives: 2120, departs: 2140, isLive: true) }
+            return [LiveTrain(stops: ["PCTR": .init(arrives: 1420 + late, departs: 1440 + late, isLive: true)], asOf: asOf), LiveTrain(stops: main, asOf: asOf)]
+        }
+        let gone = trains(late: 1200, asOf: 2200, isListed: false)
+        XCTAssertEqual(plan.status(trains: gone, at: 2210).problem, .missed)
+        let missed = try XCTUnwrap(plan.missedAfterShuttle(from: 0, trains: gone, at: 2210))
+        XCTAssertEqual([missed.leg, missed.arrives], [1, 3280])
+        XCTAssertTrue(plan.delays(trains: gone, at: 2210).isEmpty)
+        // Still there, so it may be waiting
+        XCTAssertNil(plan.status(trains: trains(late: 1200, asOf: 2200, isListed: true), at: 2210).problem)
+        // Not long enough to be sure, or nothing heard for a while
+        XCTAssertNil(plan.status(trains: trains(late: 180, asOf: 2200, isListed: false), at: 2210).problem)
+        XCTAssertNil(plan.status(trains: gone, at: 2300).problem)
+        // Someone who says they're on it is
+        XCTAssertNil(plan.boarding(1).status(trains: gone, at: 2210).problem)
+        // The train taken instead can be missed too
+        let next = LiveTripPlan(legs: [shuttle, leg([("PITT", 3320), ("CONC", 3800)], isConnector: false, trip: "2")])!.boarding(0)
+        XCTAssertNil(next.missedAfterShuttle(from: 0, trains: [gone[0]], at: 2210))
+        XCTAssertEqual(next.missedAfterShuttle(from: 0, trains: [trains(late: 1300, asOf: 2200, isListed: false)[0]], at: 2210)?.leg, 1)
+    }
+
     func testDoesNotGoBackToAStop() {
         let plan = plan()
         func train(asOf: Int, b: Int, listsB: Bool = true) -> LiveTrain {
