@@ -54,7 +54,22 @@ public struct AppTicket: Codable, Hashable, Sendable {
         self.expires = expires
     }
 }
-/// Asks for a link or a ticket, signed by the app.
+/// Says that reports about one train come from one phone, so that nobody can pretend to be many. The key signs `request` to get one.
+///
+/// A phone always gets the same one for the same train, and another for the next. The server makes it up from the phone's key and the train, and doesn't
+/// keep which phone it's for. Nobody can tell that two of them are from the same phone.
+public struct TrainPass: Codable, Hashable, Sendable {
+    public let pass: String
+    public init(pass: String) { self.pass = pass }
+    /// - Parameter day: the day of service, such as "20261225".
+    public static func request(trip: String, day: String) -> Data { Data("train|\(day)|\(trip)".utf8) }
+    public static func train(of request: Data) -> (trip: String, day: String)? {
+        let parts = String(decoding: request, as: UTF8.self).split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+        guard request.count <= 60, parts.count == 3, parts[0] == "train", parts[1].utf8.count == 8, parts[1].utf8.allSatisfy({ (48...57).contains($0) }), !parts[2].isEmpty else { return nil }
+        return (parts[2], parts[1])
+    }
+}
+/// Asks for a link, a ticket or a pass for a train, signed by the app.
 public struct SignedShareRequest: Codable, Hashable, Sendable {
     public struct Signature: Codable, Hashable, Sendable {
         public let challenge: String
@@ -66,7 +81,7 @@ public struct SignedShareRequest: Codable, Hashable, Sendable {
             self.assertion = assertion
         }
     }
-    /// A `ShareRequest` as JSON or `AppTicket.request`, exactly as it was signed.
+    /// A `ShareRequest` as JSON, `AppTicket.request` or `TrainPass.request`, exactly as it was signed.
     public let request: Data
     /// Nil in the simulator, which can't sign. Only a server for testing takes that.
     public let signature: Signature?

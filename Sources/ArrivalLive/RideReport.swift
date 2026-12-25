@@ -18,6 +18,8 @@ public struct RideReport: Codable, Equatable, Sendable {
     public let speed: Int?
     /// Whether it stands still between the two.
     public let isHeld: Bool
+    /// A `TrainPass`, if the phone has one yet. The server only uses it to count phones, and doesn't store it.
+    public var pass: String?
     /// How old one can be when it gets to the server, in seconds.
     public static let oldest = 90
     /// How often to send one, in seconds.

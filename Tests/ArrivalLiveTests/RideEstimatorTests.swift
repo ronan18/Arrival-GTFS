@@ -343,6 +343,69 @@ final class RideEstimatorTests: XCTestCase {
         for now in Self.start..<back + 10 where now < from || now >= back { estimator.add(ride.spot(now), at: now) }
         XCTAssertEqual(estimator.report(id: UUID(), at: back + 9)?.from, "PHIL")
     }
+    func testBARTCanAlsoKnowThatItIsSooner() throws {
+        // Lost under the bay, where the train then goes faster than usual. BART sees that
+        let ride = Ride(["LAKE", "WOAK", "EMBR"], run: 400, late: -60), lost = ride.departs[1] + 70
+        let result = try replay(ride, bart: { now in
+            var train = ride.bart(now)
+            if now < ride.departs[2] { train.stops["EMBR"] = .init(arrives: ride.arrives[2], departs: ride.departs[2], isLive: true) }
+            return train
+        }) { $0 < lost ? ride.spot($0) : nil }
+        XCTAssertTrue((20...75).contains(ride.arrives[2] - result.arriving[0]), "\(ride.arrives[2] - result.arriving[0])")
+        // Without a network there's nothing newer to go by
+        XCTAssertNotNil(try replay(ride, online: { $0 < lost }) { $0 < lost ? ride.spot($0) : nil }.off.first { $0.ahead == 30 }?.estimate)
+    }
+    func testNeverAtTheLastStopTooSoon() throws {
+        // The phone says so for minutes, but no train is that fast
+        let ride = Ride(long, run: 240), from = ride.departs[0] + 60, wrong = ride.place(ride.arrives[3])
+        var estimator = RideEstimator(leg: ride.leg)
+        for now in Self.start..<from + 200 {
+            estimator.add(now < from ? ride.spot(now) : LiveSpot(place: wrong, accuracy: 40, time: now, speed: 0), at: now)
+            if let found = estimator.applied(to: ride.bart(now), at: now)?.estimate { XCTAssertLessThan(found.stop, 3, "\(now - from)") }
+        }
+        // Also when that's all it ever said
+        var other = RideEstimator(leg: ride.leg)
+        for now in Self.start..<from {
+            other.add(LiveSpot(place: wrong, accuracy: 40, time: now, speed: 0), at: now)
+            XCTAssertNil(other.applied(to: ride.bart(now), at: now))
+        }
+    }
+    /// Trains leave SFO next to the tracks that they came in on.
+    func testTurnsAroundAtSFO() throws {
+        for stations in [["MLBR", "SFIA", "SBRN"], ["SBRN", "SFIA", "MLBR"]] {
+            let ride = Ride(stations)
+            for hasSpeed in [true, false] {
+                let result = try replay(ride) { let spot = ride.spot($0); return hasSpeed ? spot : LiveSpot(place: spot.place, accuracy: 10, time: spot.time) }
+                for one in result.off where (30...ride.arrives[2] - ride.departs[1] - 40).contains(one.ahead) { XCTAssertNotEqual(one.estimate?.stop, 1, "\(stations[0]), \(one.ahead) s before") }
+                XCTAssertLessThan(errors(result, 5...120).own, 20)
+            }
+        }
+    }
+    /// On days of construction, some trains go past closed stations or only that far, and there's no track to go by.
+    func testGoesByBARTWithoutATrack() throws {
+        let known = Ride(["CIVC", "16TH", "24TH"]), stations = ["16TH", "24TH", "DALY", "COLM"]
+        XCTAssertNil(BARTTracks.shared.stretch(from: "24TH", to: "DALY"))
+        let leg = LiveTripPlan.Leg(trip: "7", day: "20261223", destination: "", color: nil, stops: stations.enumerated().map { .init(station: $1, name: $1, sequence: $0, arrives: Self.start + $0 * 300, departs: Self.start + $0 * 300 + 30) })
+        var estimator = RideEstimator(leg: leg)
+        for now in Self.start..<Self.start + 1000 {
+            // Somewhere on a bus between the two
+            let part = min(max(Double(now - Self.start - 330) / 270, 0), 1), a = BARTTracks.shared.places["24TH"]!, b = BARTTracks.shared.places["DALY"]!
+            let bus = LivePlace(latitude: a.latitude + (b.latitude - a.latitude) * part, longitude: a.longitude + (b.longitude - a.longitude) * part)
+            estimator.add(LiveSpot(place: now < Self.start + 330 ? known.place(now + 230) : bus, accuracy: 15, time: now, speed: 12), at: now)
+            let base = leg.visits(train: nil, at: now), own = leg.visits(train: estimator.applied(to: nil, at: now)?.train, at: now)
+            for (a, b) in zip(own, own.dropFirst()) { XCTAssertLessThanOrEqual(a.departs, b.arrives) }
+            if (Self.start + 420..<Self.start + 560).contains(now) { XCTAssertEqual(own[2].arrives, base[2].arrives, accuracy: 60) }
+        }
+    }
+    func testReadsOlderTrips() throws {
+        let ride = Ride(long)
+        var estimator = RideEstimator(leg: ride.leg)
+        for now in Self.start..<ride.departs[1] { estimator.add(ride.spot(now), at: now) }
+        var saved = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(estimator)) as? [String: Any])
+        XCTAssertNotNil(saved.removeValue(forKey: "furthest"))
+        saved["turning"] = nil
+        XCTAssertNotNil(try JSONDecoder().decode(RideEstimator.self, from: JSONSerialization.data(withJSONObject: saved)).estimate(base: ride.leg.visits(train: nil, at: ride.departs[1]), asOf: nil, at: ride.departs[1]))
+    }
     func testLongDelaysStay() throws {
         XCTAssertEqual(RideEstimator.left(of: 60, after: 2), 38)
         XCTAssertEqual(RideEstimator.left(of: -60, after: 2), -38)

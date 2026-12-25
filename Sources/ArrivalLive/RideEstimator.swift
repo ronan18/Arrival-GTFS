@@ -113,6 +113,20 @@ public struct RideEstimator: Codable, Equatable, Sendable {
     private var moves = 0
     /// How close to the end of a stretch still is the platform, in meters.
     private static let edge = 60.0
+    private struct Furthest: Codable, Equatable { var stretch: Int, along: Double }
+    /// How far it got on the stretch it was last on, by good locations. Optional, because trips saved by older versions don't have it.
+    private var furthest: Furthest?
+    /// The first location that said that it's on the way out again.
+    private var turning: Seen?
+    /// What the phone said last. Optional, because trips saved by older versions don't have it.
+    private var latest: LiveSpot?
+    /// How late a train can be by a phone that didn't move along the track yet, on top of what BART says, in seconds.
+    private static let longest = 600
+    /// Whether good locations ever moved along the track. Until then the first one can be wrong, such as from the Wi-Fi of a station. Optional,
+    /// because trips saved by older versions don't have it.
+    private var hasMoved: Bool?
+    /// How much sooner than BART expects a phone can say that it's at the last stop, in seconds. That ends the trip, so it takes more to believe it.
+    private static let soonest = 120
     /// Since when locations are somewhere else than the train goes.
     private var strayed: Int?
     /// Whether whoever has the phone clearly isn't on this train: they got off, or the trip is only being tried out somewhere else. Then nothing
@@ -148,21 +162,28 @@ public struct RideEstimator: Codable, Equatable, Sendable {
 
     /// - Parameter now: a Unix time, because locations can come in long after they were made.
     public mutating func add(_ spot: LiveSpot, at now: Int) {
-        guard spot.accuracy >= 0, (-5...Self.oldest).contains(now - spot.time) else { return }
+        // iOS can give the same one again, which is no second opinion
+        guard spot.accuracy >= 0, (-5...Self.oldest).contains(now - spot.time), spot != latest else { return }
         if isOff(spot) {
             let since = strayed ?? spot.time
             strayed = since
             guard spot.time - since >= Self.awayFor else { return }
             isAway = true
             (fix, last, anchor, doubt, close, startedAt, shift) = (nil, nil, nil, nil, nil, nil, 0)
-            (expected, outdated) = (nil, nil)
+            (expected, outdated, furthest, turning, hasMoved) = (nil, nil, nil, nil, nil)
             return
         }
         (strayed, isAway) = (nil, false)
         guard spot.accuracy <= Self.vague else { return }
+        let isFrozen = latest?.place == spot.place
+        latest = spot
         guard spot.accuracy <= Self.good, let (index, along) = locate(spot) else { return addVague(spot) }
+        // Underground, the exact same place again is a phone that lost its location. The train can have left long ago
+        if isFrozen, spot.speed ?? 0 < 5, isTunnel(index) || along > (track(index)?.length ?? 0) - Self.platform && index + 2 < leg.stops.count && isTunnel(index + 1) { return }
+        if turnsAround(index, along, spot) { return }
         // In a tunnel only a phone that moves like a train knows where it is
         if isTunnel(index), spot.speed ?? 0 < 5 { return addVague(spot) }
+        if index != furthest?.stretch || along > furthest!.along { furthest = Furthest(stretch: index, along: along) }
         addGood(index, along, spot)
     }
     private func isOff(_ spot: LiveSpot) -> Bool {
@@ -174,9 +195,34 @@ public struct RideEstimator: Codable, Equatable, Sendable {
         for index in (fix?.stretch ?? 0)..<max(leg.stops.count - 1, fix?.stretch ?? 0) {
             guard let (along, off) = track(index)?.locate(spot.place) else { continue }
             // At a station it's still on the way there
-            if best == nil || off + 20 < best!.off { best = (index, along, off) }
+            if best == nil || off + 20 < best!.off || isGoingBack(best!.index, spot) && off <= 60 + spot.accuracy { best = (index, along, off) }
         }
         return best.flatMap { $0.off <= 60 + spot.accuracy ? ($0.index, $0.along) : nil }
+    }
+
+    /// How far after a station trains can still be next to where they came in, in meters.
+    private static let turned = 3000.0
+    /// Whether it's further back than it was on a stretch. Trains don't do that, but they leave SFO next to the tracks that they came in on.
+    private func isGoingBack(_ index: Int, _ spot: LiveSpot) -> Bool {
+        guard let furthest, furthest.stretch == index, let along = track(index)?.locate(spot.place).along else { return false }
+        return along < furthest.along - 50 - spot.accuracy
+    }
+
+    /// Two locations in a row, further and further back along the way in, say that the train has left the station on the way out.
+    private mutating func turnsAround(_ index: Int, _ along: Double, _ spot: LiveSpot) -> Bool {
+        guard let before = furthest, index == before.stretch + 1, index >= fix?.stretch ?? 0, along < Self.turned, spot.speed ?? 5 > 1.5, isGoingBack(before.stretch, spot) else {
+            turning = nil
+            return false
+        }
+        guard let first = turning, spot.time > first.time, spot.time - first.time <= Self.fresh, along >= first.place + 5 else {
+            turning = turning ?? Seen(place: along, time: spot.time)
+            return true
+        }
+        if arrived[index] == nil { arrived[index] = fix?.time ?? first.time }
+        fix = Fix(stretch: index, along: along, speed: spot.speed, time: spot.time)
+        (last, anchor, doubt, close, turning) = (Seen(place: offset(index) + along, time: spot.time), nil, nil, nil, nil)
+        furthest = Furthest(stretch: index, along: along)
+        return true
     }
 
     private mutating func addGood(_ index: Int, _ along: Double, _ spot: LiveSpot) {
@@ -190,7 +236,8 @@ public struct RideEstimator: Codable, Equatable, Sendable {
             // doesn't move along the track
             let since = doubt ?? last!
             doubt = since
-            guard spot.time - since.time >= (place - since.place >= 200 ? 20 : 90), index >= fix.stretch else { return }
+            let isMoving = place - since.place >= 200
+            guard isPossible(index, along, at: spot.time, after: fix) || isMoving && fix.standing != nil && hasMoved != true, spot.time - since.time >= (isMoving ? 20 : 90), index >= fix.stretch else { return }
         }
         doubt = nil
         if anchor == nil || abs(place - anchor!.place) > 20 { anchor = last }
@@ -209,6 +256,7 @@ public struct RideEstimator: Codable, Equatable, Sendable {
         if let next, found.standing ?? (index + 1) < next - (fix?.standing == nil ? 0 : 1) { return }
         if fix == nil, along > length - Self.edge { startedAt = index + 1 }
         moves = found.standing == nil ? moves + 1 : 0
+        if moves > 1, spot.speed ?? 0 > 5 { hasMoved = true }
         fix = found
         close = nil
     }
@@ -276,6 +324,12 @@ public struct RideEstimator: Codable, Equatable, Sendable {
         if !isGood, asOf ?? 0 > fix.time + Self.oldest, now > (found.departs ?? found.arrives) + 30 { return nil }
         // That's another train
         guard (-300...3600).contains(late(found, base)) else { return nil }
+        // Or the first location was wrong, and nothing better came since. BART would know about a train that waits this long
+        if hasMoved != true, asOf != nil, late(found, base) > Self.longest { return nil }
+        // A phone that seems to stand at a station while BART saw the train leave that one and more has it wrong
+        if fix.standing != nil || fix.isHeld, now - (asOf ?? 0) < 150, base.lastIndex(where: { $0.hasLeft }) ?? 0 > found.stop { return nil }
+        // So is someone's hotspot that seems to be at the last stop
+        if fix.standing == base.count - 1, base[found.stop].isLive, found.arrives - base[found.stop].arrives < -Self.soonest { return nil }
         return found
     }
     /// How much later than without this, where it matters for the stops after.
@@ -296,9 +350,12 @@ public struct RideEstimator: Codable, Equatable, Sendable {
             outdated = fix.time
         }
         if outdated == fix.time { return nil }
+        // BART knows newer things than a location from a while ago, also when the train is sooner than that
+        if !found.isGood, found.departs == nil, base[found.stop].isLive, train?.asOf ?? 0 > fix.time + Self.fresh, found.arrives - base[found.stop].arrives >= Self.news { return nil }
         let late = late(found, base)
         shift = late
         var shown = train ?? LiveTrain()
+        shown.seen = fix.isVague ? nil : fix.time
         // It left those early enough to be where it is now
         var latest = min(found.arrives, now)
         for index in stride(from: found.stop - 1, through: 0, by: -1) {
@@ -324,6 +381,11 @@ public struct RideEstimator: Codable, Equatable, Sendable {
             shown.stops[stop.station] = one
         }
         return (shown, found)
+    }
+
+    /// Where the train was by the last good location, for `MotionTracker`.
+    var lastGoodPlace: (stretch: Int, along: Double, standing: Int?, time: Int)? {
+        fix.flatMap { $0.isVague ? nil : ($0.stretch, $0.along, $0.standing, $0.time) }
     }
 
     // MARK: For everyone else

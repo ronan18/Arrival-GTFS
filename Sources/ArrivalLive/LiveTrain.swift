@@ -29,6 +29,8 @@ public struct LiveTrain: Codable, Hashable, Sendable {
     public var isCanceled: Bool
     /// When BART said this. Nil if it isn't known.
     public var asOf: Int?
+    /// When someone's phone last knew for sure where the train is, where these times go by that. Nil if they don't.
+    public var seen: Int?
 
     public init(stops: [String: Stop] = [:], isCanceled: Bool = false, asOf: Int? = nil) {
         self.stops = stops

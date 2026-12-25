@@ -19,7 +19,7 @@ public struct LivePlace: Codable, Hashable, Sendable {
 }
 
 /// Where a phone was. This never leaves it. See `RideReport` and `RideStretch` for what can.
-public struct LiveSpot: Sendable {
+public struct LiveSpot: Codable, Equatable, Sendable {
     public let place: LivePlace
     /// In meters.
     public let accuracy: Double
@@ -73,6 +73,8 @@ public struct TripFollower: Sendable {
     private var maybeAtStation = false
     private var suspected: Finding?
     private var since = 0
+    /// The first location that said so.
+    private var first: LiveSpot?
 
     public init() {}
 
@@ -88,12 +90,17 @@ public struct TripFollower: Sendable {
             return nil
         }
         if found != suspected {
-            suspected = found
-            since = now
+            (suspected, since, first) = (found, now, spot)
             return nil
         }
         // Being on the planned train changes nothing, but the rest is worse to get wrong
         guard now - since >= (found == .boarded ? 15 : wasAtStation ? 40 : 90) else { return nil }
+        // The same location can come in again and again. That's still only one
+        if found != .boarded, let first {
+            guard spot.time - first.time >= 20 else { return nil }
+            // Underground, phones can also go on saying the last place they knew as if it was new. One that is really there moves by a meter now and then
+            if found == .missed, run.leg.stops.count > 1, BARTTracks.isTunnel(from: run.leg.stops[0].station, to: run.leg.stops[1].station), spot.place == first.place { return nil }
+        }
         return found
     }
 

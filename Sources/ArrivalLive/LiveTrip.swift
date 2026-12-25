@@ -133,6 +133,9 @@ public struct LiveTripStatus: Codable, Hashable, Sendable {
     public var isBoarding: Bool?
     /// Whether the train is about to get to where someone gets off. Nil from a server that is older than this.
     public var isArriving: Bool?
+    /// When anything was last heard about the train someone is on, from BART or from where their phone is. Only when that's a while ago, so that
+    /// the times are an estimate. Nil otherwise, and from a server that is older than this.
+    public var heard: Int?
     /// The change of trains that is next while riding, or going on.
     public var connection: Connection?
 
@@ -228,8 +231,11 @@ extension LiveTripPlan {
         if status.phase == .waiting || status.phase == .changing, !leg.isConnector, status.problem == nil, now >= status.departs - Self.boardingFor { status.isBoarding = true }
         // The Antioch trains wait for each other, so nobody misses those
         if status.phase == .riding, leg.isBoarded != true, !leg.isConnector, now < status.departs + Self.unsureFor { status.isUnsure = true }
+        if status.phase == .riding, trains.indices.contains(status.leg), let train = trains[status.leg], let heard = [train.asOf, train.seen].compactMap({ $0 }).max(), now - heard > Self.roughAfter { status.heard = heard }
         return status
     }
+    /// How old the news about a train has to be to call its times an estimate, in seconds. Short tunnels don't count.
+    static let roughAfter = 150
     /// How long after a train leaves to ask whether someone is on it.
     static let unsureFor = 5 * 60
     /// How long before a train gets in to say so: enough to get up and to the doors.
@@ -381,6 +387,8 @@ extension LiveTripPlan.Leg {
 
 /// Something worth interrupting someone for.
 public struct LiveNotice: Hashable, Sendable {
+    /// The title when it's an estimate which stop is next, on the server and the phone.
+    public static let comingUp = "Your stop is coming up"
     public let title: String
     public let body: String
     /// Whether this says to get off next. That is soon over, unlike the rest.
@@ -400,16 +408,20 @@ public struct LiveNotice: Hashable, Sendable {
 
 extension LiveTripPlan {
     /// For when the stop to get off a train is next.
-    /// - Parameter connection: what is known about the change there, if there is one.
-    public func nextStopNotice(leg index: Int, connection: LiveTripStatus.Connection? = nil) -> LiveNotice {
-        LiveNotice(title: "Next stop: \(legs[index].to.name)", body: gettingOff(leg: index, connection: connection), isNextStop: true)
+    /// - Parameters:
+    ///   - connection: what is known about the change there, if there is one.
+    ///   - isRough: whether that is only an estimate, so that nobody gets off without looking.
+    public func nextStopNotice(leg index: Int, connection: LiveTripStatus.Connection? = nil, isRough: Bool = false) -> LiveNotice {
+        guard !isRough else { return LiveNotice(title: LiveNotice.comingUp, body: gettingOff(leg: index, connection: connection, isRough: true), isNextStop: true) }
+        return LiveNotice(title: "Next stop: \(legs[index].to.name)", body: gettingOff(leg: index, connection: connection), isNextStop: true)
     }
     /// For when a train is about to get to the stop to get off at.
-    public func arrivingNotice(leg index: Int, connection: LiveTripStatus.Connection? = nil) -> LiveNotice {
-        LiveNotice(title: "Arriving at \(legs[index].to.name)", body: gettingOff(leg: index, connection: connection), isArriving: true)
+    public func arrivingNotice(leg index: Int, connection: LiveTripStatus.Connection? = nil, isRough: Bool = false) -> LiveNotice {
+        guard !isRough else { return LiveNotice(title: "\(legs[index].to.name) should be soon", body: gettingOff(leg: index, connection: connection, isRough: true), isArriving: true) }
+        return LiveNotice(title: "Arriving at \(legs[index].to.name)", body: gettingOff(leg: index, connection: connection), isArriving: true)
     }
-    private func gettingOff(leg index: Int, connection: LiveTripStatus.Connection?) -> String {
-        var body = "Get off"
+    private func gettingOff(leg index: Int, connection: LiveTripStatus.Connection?, isRough: Bool = false) -> String {
+        var body = isRough ? "Get off at \(legs[index].to.name)" : "Get off"
         if index + 1 < legs.count {
             body += " and change to the \(legs[index + 1].destination) train"
             if let connection, connection.isSamePlatform == true {
@@ -419,6 +431,7 @@ extension LiveTripPlan {
             }
             if connection?.mayWait == true { body += ". Go quickly, it may wait for you" }
         }
+        if isRough { body += ". This is an estimate, so pay attention to your surroundings" }
         return body
     }
     /// What to tell someone about when the trip changes, if anything. For delays, see `LiveDelayWatch`.
@@ -436,9 +449,9 @@ extension LiveTripPlan {
         case .arrived:
             return nil
         case .riding:
-            if new.isArriving == true, old.isArriving != true || old.leg != new.leg { return arrivingNotice(leg: new.leg, connection: new.connection) }
+            if new.isArriving == true, old.isArriving != true || old.leg != new.leg { return arrivingNotice(leg: new.leg, connection: new.connection, isRough: new.isRough) }
             guard new.stopsLeft == 1, old.leg != new.leg || old.phase != .riding || old.stopsLeft > 1 else { return nil }
-            return nextStopNotice(leg: new.leg, connection: new.connection)
+            return nextStopNotice(leg: new.leg, connection: new.connection, isRough: new.isRough)
         case .waiting, .changing:
             // Another train having another platform isn't a platform change
             guard old.leg == new.leg, old.phase == new.phase, old.trip == nil || old.trip == new.trip else { return nil }
@@ -453,6 +466,17 @@ extension LiveTripPlan {
 extension LiveTripStatus {
     /// What the countdown on screen is to.
     public var target: Int { phase == .riding ? arrives : departs }
+    /// Whether nothing was heard about the train for a while. The times are only an estimate then.
+    public var isRough: Bool { heard != nil }
+    /// Between when and when the train probably gets to where someone gets off, while that's only an estimate.
+    ///
+    /// Later is more likely than sooner, because trains get held up. In 4 of 5 made-up rides without holdups it was between the two. It says
+    /// nothing about a train that stands still for long, which nobody can know without a signal.
+    public func around(at now: Int) -> ClosedRange<Int>? {
+        guard let heard, phase == .riding else { return nil }
+        let first = max(arrives - 30, min(now, arrives))
+        return first...max(arrives + 30 + max(now - heard, 0) / 8, first)
+    }
 
     public enum Change: Sendable {
         case none
@@ -466,7 +490,7 @@ extension LiveTripStatus {
         if phase != old.phase || leg != old.leg || problem != old.problem || platform != old.platform || trip != old.trip { return .big }
         let times = [(departs, old.departs), (arrives, old.arrives), (finishes, old.finishes)]
         if times.contains(where: { abs($0 - $1) >= 30 }) || nextStop != old.nextStop || stopsLeft != old.stopsLeft || isLive != old.isLive
-            || to != old.to || isUnsure != old.isUnsure || isBoarding != old.isBoarding || isArriving != old.isArriving || connection?.place != old.connection?.place
+            || to != old.to || isUnsure != old.isUnsure || isBoarding != old.isBoarding || isArriving != old.isArriving || isRough != old.isRough || connection?.place != old.connection?.place
             || connection?.isTight != old.connection?.isTight {
             return .small
         }

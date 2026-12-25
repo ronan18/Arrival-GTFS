@@ -367,6 +367,24 @@ final class ArrivalLiveTests: XCTestCase {
         XCTAssertEqual(surfacing(run("1", leaves: 1600), [run("0", leaves: 1000)], arrives: 1000), .other(trip: "0", day: "20261222"))
     }
 
+    func testOneOldLocationIsNotMissingATrain() {
+        // The train is well on its way, and the app has one location from the platform that it looks at again and again
+        func look(_ stations: [String], _ spot: (Int) -> LiveSpot) -> TripFollower.Finding? {
+            let planned = run("1", leaves: 1000, stations: stations)
+            let places = Dictionary(uniqueKeysWithValues: stations.enumerated().map { ($1, place(Double($0) * 2)) })
+            var follower = TripFollower()
+            for now in stride(from: 900, through: 1000, by: 5) { _ = follower.look(LiveSpot(place: place(0), accuracy: 40, time: now), planned: planned, others: [], places: places, at: now) }
+            for now in stride(from: 1080, through: 1250, by: 5) { if let found = follower.look(spot(now), planned: planned, others: [], places: places, at: now) { return found } }
+            return nil
+        }
+        let above = ["A", "B", "C"], tunnel = ["EMBR", "MONT", "POWL"]
+        XCTAssertNil(look(above) { _ in LiveSpot(place: place(0), accuracy: 40, time: 1080) })
+        XCTAssertEqual(look(above) { LiveSpot(place: place(0), accuracy: 40, time: $0) }, .missed)
+        // Underground, the exact same place again and again is a phone that lost its location
+        XCTAssertNil(look(tunnel) { LiveSpot(place: place(0), accuracy: 40, time: $0) })
+        XCTAssertEqual(look(tunnel) { LiveSpot(place: place($0 % 10 == 0 ? 0.004 : 0), accuracy: 40, time: $0) }, .missed)
+    }
+
     func testCountsStopsWithoutASignal() {
         let plan = plan()
         func train(asOf: Int) -> LiveTrain {
